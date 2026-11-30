@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0a0a0a">
+
+    <title>浮生若梦的园区</title>
+    <meta name="description" content="浮生若梦的园区 —— 个人作品集：关于我、技能技术栈、项目作品与联系方式。">
+    <meta property="og:title" content="浮生若梦的园区">
+    <meta property="og:description" content="个人作品集：关于我、技能技术栈、项目作品与联系方式。">
+    <meta property="og:type" content="website">
+    <!-- 部署上线后补成绝对地址，分享到聊天软件时才会显示预览图
+    <meta property="og:image" content="https://你的域名/og-cover.png"> -->
+
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230a0a0a'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23ffffff'/%3E%3Cpath d='M16 4v7M16 21v7M4 16h7M21 16h7' stroke='%23ffffff' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+
+    <style>
+        :root {
+            --bg: #0a0a0a;
+            --surface: #141414;
+            --surface2: #1a1a1a;
+            --border: #2a2a2a;
+            --text: #cccccc;
+            --text2: #888888;
+            --accent: #ffffff;
+            --glow: rgba(255, 255, 255, 0.05);
+            --font: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --nav-h: 64px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html { -webkit-text-size-adjust: 100%; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* 键盘用户可见的焦点环 */
+        :focus-visible { outline: 2px solid #fff; outline-offset: 4px; border-radius: 4px; }
+
+        .skip-link {
+            position: absolute;
+            top: -100px;
+            left: 12px;
+            z-index: 200;
+            background: #fff;
+            color: #0a0a0a;
+            padding: 10px 16px;
+            border-radius: 0 0 8px 8px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            transition: top 0.2s;
+        }
+        .skip-link:focus { top: 0; }
+
+        #particlesCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(10, 10, 10, 0.85);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: var(--nav-h);
+            transition: background 0.3s;
+        }
+        .navbar .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-decoration: none;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: #fff;
+        }
+        .navbar .nav-links { display: flex; gap: 30px; list-style: none; }
+        .navbar .nav-links a { color: var(--text2); text-decoration: none; font-size: 0.9rem; letter-spacing: 1px; transition: color 0.3s; position: relative; }
+        .navbar .nav-links a:hover,
+        .navbar .nav-links a.active { color: #fff; }
+        .navbar .nav-links a::after { content: ''; position: absolute; bottom: -6px; left: 50%; transform: translateX(-50%); width: 0; height: 1px; background: #fff; transition: width 0.3s; }
+        .navbar .nav-links a:hover::after,
+        .navbar .nav-links a.active::after { width: 100%; }
+
+        .main-content { position: relative; z-index: 1; padding-top: var(--nav-h); }
+
+        .hero {
+            min-height: 100vh;
+            min-height: calc(100svh - var(--nav-h));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 40px;
+            position: relative;
+        }
+        .hero .glitch { font-size: 4.5rem; font-weight: 900; letter-spacing: 8px; color: #fff; position: relative; display: inline-block; animation: glitch-skew 4s infinite linear alternate-reverse; }
+        .hero .glitch::before,
+        .hero .glitch::after { content: '浮生若梦的园区'; position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+        .hero .glitch::before { left: 2px; text-shadow: -2px 0 rgba(255,0,0,0.6); clip: rect(0.61em, 9999px, 0.78em, 0); animation: glitch-anim 5s infinite linear alternate-reverse; }
+        .hero .glitch::after { left: -2px; text-shadow: 2px 0 rgba(0,0,255,0.6); clip: rect(0.61em, 9999px, 0.78em, 0); animation: glitch-anim2 5s infinite linear alternate-reverse; }
+        @keyframes glitch-anim{0%{clip:rect(0.43em,9999px,1.31em,0)}20%{clip:rect(0.86em,9999px,0.18em,0)}40%{clip:rect(0.21em,9999px,1.24em,0)}60%{clip:rect(1.08em,9999px,0.57em,0)}80%{clip:rect(0.07em,9999px,1em,0)}100%{clip:rect(0.74em,9999px,0.39em,0)}}
+        @keyframes glitch-anim2{0%{clip:rect(0.9em,9999px,0.26em,0)}20%{clip:rect(0.25em,9999px,1.07em,0)}40%{clip:rect(1.14em,9999px,0.47em,0)}60%{clip:rect(0.51em,9999px,0.85em,0)}80%{clip:rect(1.26em,9999px,0.11em,0)}100%{clip:rect(0.61em,9999px,0.78em,0)}}
+        @keyframes glitch-skew{0%{transform:skew(0deg)}10%{transform:skew(0deg)}11%{transform:skew(1deg)}12%{transform:skew(0deg)}50%{transform:skew(0deg)}51%{transform:skew(-1deg)}52%{transform:skew(0deg)}100%{transform:skew(0deg)}}
+        .hero .subtitle { font-size: 1.2rem; color: var(--text2); letter-spacing: 6px; margin-top: 20px; animation: fadeInUp 1.5s ease; }
+        .hero .scroll-indicator { position: absolute; bottom: 40px; display: flex; flex-direction: column; align-items: center; gap: 8px; animation: bounce 2s infinite; text-decoration: none; }
+        .hero .scroll-indicator span { font-size: 0.7rem; letter-spacing: 3px; color: var(--text2); }
+        .hero .scroll-indicator .line { width: 1px; height: 40px; background: linear-gradient(to bottom, var(--text2), transparent); }
+        @keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+        @keyframes fadeInUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+
+        /* 宇宙时钟 */
+        .cosmic-clock {
+            margin-top: 34px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            font-family: 'SF Mono', 'JetBrains Mono', 'Consolas', 'Menlo', 'PingFang SC', 'Microsoft YaHei', monospace;
+            font-variant-numeric: tabular-nums;
+            letter-spacing: 3px;
+            color: #d8d8d8;
+            text-shadow:
+                0 0 8px rgba(255, 255, 255, 0.45),
+                0 0 22px rgba(255, 255, 255, 0.18),
+                0 0 50px rgba(255, 255, 255, 0.06);
+            animation: clockFadeIn 2.2s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        @keyframes clockFadeIn {
+            from { opacity: 0; transform: translateY(22px); filter: blur(4px); }
+            to { opacity: 1; transform: translateY(0); filter: blur(0); }
+        }
+        .clock-row {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .clock-date {
+            color: #c4c4c4;
+            letter-spacing: 3px;
+            font-size: 1.05rem;
+        }
+        .clock-weekday {
+            color: #999;
+            font-size: 0.85rem;
+            letter-spacing: 2px;
+            font-weight: 300;
+            opacity: 0.7;
+            align-self: baseline;
+        }
+        .clock-time {
+            color: #eaeaea;
+            letter-spacing: 2px;
+            font-weight: 400;
+            font-size: 1.15rem;
+        }
+        .clock-colon {
+            display: inline-block;
+            animation: colonPulse 1s step-end infinite;
+            letter-spacing: 0;
+            font-weight: 300;
+        }
+        @keyframes colonPulse {
+            0%, 55% { opacity: 1; }
+            56%, 100% { opacity: 0.12; }
+        }
+
+        @media (max-width: 768px) {
+            .cosmic-clock { gap: 4px; margin-top: 26px; text-shadow: 0 0 5px rgba(255,255,255,0.35), 0 0 14px rgba(255,255,255,0.12), 0 0 32px rgba(255,255,255,0.04); }
+            .clock-date { font-size: 0.85rem; letter-spacing: 2px; }
+            .clock-time { font-size: 0.95rem; letter-spacing: 1px; }
+            .clock-weekday { font-size: 0.7rem; letter-spacing: 1px; }
+            .clock-row { gap: 6px; }
+        }
+        @media (max-width: 480px) {
+            .clock-date { font-size: 0.75rem; }
+            .clock-time { font-size: 0.8rem; }
+            .clock-weekday { font-size: 0.65rem; }
+        }
+
+        /* 锚点跳转时不被固定导航栏遮住标题 */
+        .section { max-width: 900px; margin: 0 auto; padding: 100px 40px; scroll-margin-top: calc(var(--nav-h) + 20px); }
+        .section-header { text-align: center; margin-bottom: 60px; }
+        .section-header .section-tag { font-size: 0.7rem; letter-spacing: 5px; color: var(--text2); text-transform: uppercase; margin-bottom: 10px; }
+        .section-header h2 { font-size: 2.5rem; font-weight: 300; letter-spacing: 5px; color: #fff; }
+        .section-header .divider { width: 60px; height: 1px; background: #fff; margin: 20px auto; }
+
+        .about-grid { display: grid; grid-template-columns: 240px 1fr; gap: 56px; align-items: center; justify-content: center; }
+        .about-avatar { width: 200px; height: 200px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); margin: 0 auto; display: flex; align-items: center; justify-content: center; font-size: 3rem; color: var(--text2); position: relative; overflow: hidden; }
+        .about-avatar::before { content: ''; position: absolute; width: 300px; height: 300px; background: conic-gradient(from 0deg, transparent, rgba(255,255,255,0.03), transparent, rgba(255,255,255,0.03), transparent); animation: rotate 8s linear infinite; }
+        @keyframes rotate{to{transform:rotate(360deg)}}
+        .about-text p { color: var(--text2); margin-bottom: 15px; font-size: 0.95rem; line-height: 1.8; }
+        .about-text .placeholder { display: inline-block; background: var(--surface2); border: 1px dashed var(--border); border-radius: 4px; padding: 2px 8px; color: var(--text2); font-size: 0.8rem; margin: 0 4px; }
+
+        .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 20px; }
+        .skill-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 30px 20px; text-align: center; transition: all 0.3s; cursor: default; position: relative; overflow: hidden; }
+        .skill-card::before { content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.02), transparent); transition: left 0.5s; }
+        .skill-card:hover::before { left: 100%; }
+        .skill-card:hover { border-color: #555; transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+        .skill-card .skill-icon { font-size: 2.5rem; margin-bottom: 10px; }
+        .skill-card .skill-name { font-size: 0.85rem; letter-spacing: 1px; color: var(--text2); }
+
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+        .project-card { display: block; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; overflow: hidden; transition: all 0.3s; text-decoration: none; color: inherit; }
+        .project-card:hover { border-color: #555; transform: translateY(-4px); box-shadow: 0 15px 40px rgba(0,0,0,0.5); }
+        .project-card .project-image { aspect-ratio: 16 / 10; background: var(--surface2); display: flex; align-items: center; justify-content: center; color: var(--text2); font-size: 0.8rem; letter-spacing: 2px; position: relative; overflow: hidden; }
+        .project-card .project-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .project-card .project-image .scan-line { position: absolute; top: 0; left: 0; width: 100%; height: 2px; background: rgba(255,255,255,0.1); animation: scanDown 3s linear infinite; }
+        @keyframes scanDown{0%{top:0}100%{top:100%}}
+        .project-card .project-info { padding: 20px; }
+        .project-card .project-info h3 { font-size: 1.1rem; letter-spacing: 1px; color: #fff; margin-bottom: 8px; }
+        .project-card .project-info p { font-size: 0.85rem; color: var(--text2); line-height: 1.6; }
+
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; text-align: center; }
+        .contact-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 30px 20px; transition: all 0.3s; }
+        .contact-card:hover { border-color: #555; transform: translateY(-4px); }
+        .contact-card .contact-icon { font-size: 2rem; margin-bottom: 10px; }
+        .contact-card .contact-label { font-size: 0.7rem; letter-spacing: 3px; color: var(--text2); margin-bottom: 5px; }
+        .contact-card .contact-value { font-size: 0.9rem; color: #fff; letter-spacing: 1px; overflow-wrap: anywhere; }
+
+        .footer { text-align: center; padding: 40px; border-top: 1px solid var(--border); color: var(--text2); font-size: 0.8rem; letter-spacing: 2px; }
+
+        @media (max-width: 768px) {
+            .hero .glitch { font-size: min(2.5rem, 11vw); letter-spacing: min(4px, 1vw); }
+            .hero .subtitle { font-size: 0.9rem; letter-spacing: 3px; }
+            .section { padding: 60px 20px; }
+            .section-header h2 { font-size: 1.8rem; }
+            .about-grid { grid-template-columns: 1fr; }
+            .navbar { padding: 0 20px; }
+            .navbar .nav-links { gap: 15px; }
+            .navbar .nav-links a { font-size: 0.75rem; }
+        }
+        @media (max-width: 480px) {
+            .navbar { padding: 0 14px; }
+            .navbar .logo { font-size: 1rem; letter-spacing: 2px; }
+            .navbar .nav-links { gap: 10px; }
+            .navbar .nav-links a { font-size: 0.7rem; letter-spacing: 0; }
+            .hero { padding: 24px 18px; }
+            .skills-grid { grid-template-columns: repeat(3, 1fr); gap: 12px; }
+            .skill-card { padding: 22px 8px; }
+            .skill-card .skill-icon { font-size: 1.9rem; margin-bottom: 6px; }
+        }
+
+        /* 系统开启“减少动态效果”时，停掉所有装饰性动画 */
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.001ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.001ms !important;
+            }
+            .grain, .atmos { display: none; }
+        }
+
+        /* ================= 以下为新增的氛围与交互层 ================= */
+
+        /* —— 开机遮罩：给入场一点仪式感 —— */
+        .boot {
+            position: fixed;
+            inset: 0;
+            z-index: 300;
+            background: #050505;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            pointer-events: none;
+            transition: opacity 0.55s ease, visibility 0.55s ease;
+        }
+        .boot.done { opacity: 0; visibility: hidden; }
+        .boot .boot-mark { font-size: 1.1rem; font-weight: 300; letter-spacing: 10px; color: #eaeaea; }
+        .boot .boot-bar { width: 132px; height: 1px; background: #232323; overflow: hidden; }
+        .boot .boot-bar i {
+            display: block;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            transform: scaleX(0);
+            transform-origin: left center;
+            animation: bootLoad 0.75s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+        @keyframes bootLoad { to { transform: scaleX(1); } }
+        .boot .boot-sub { font-size: 0.68rem; letter-spacing: 4px; color: #555; }
+
+        /* —— 胶片颗粒：纯黑背景上叠一层细噪点，暗部的层次就出来了 —— */
+        .grain {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.32;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+            background-size: 160px 160px;
+        }
+
+        /* —— 扫描线 + 暗角 —— */
+        .atmos {
+            position: fixed;
+            inset: 0;
+            z-index: 2;
+            pointer-events: none;
+            background-image:
+                radial-gradient(ellipse 78% 68% at 50% 44%, rgba(0,0,0,0) 42%, rgba(0,0,0,0.58) 100%),
+                repeating-linear-gradient(0deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, rgba(0,0,0,0) 1px, rgba(0,0,0,0) 4px);
+        }
+
+        /* —— 自定义光标光环（原生箭头保留，只在旁边加一圈） —— */
+        .cursor-ring,
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 220;
+            opacity: 0;
+            will-change: transform;
+        }
+        .cursor-ring {
+            width: 34px;
+            height: 34px;
+            margin: -17px 0 0 -17px;
+            border: 1px solid rgba(255,255,255,0.26);
+            border-radius: 50%;
+            transition: transform 0.14s ease-out, width 0.28s ease, height 0.28s ease,
+                        margin 0.28s ease, border-color 0.28s ease, background 0.28s ease,
+                        opacity 0.3s ease;
+        }
+        .cursor-ring.hot {
+            width: 56px;
+            height: 56px;
+            margin: -28px 0 0 -28px;
+            border-color: rgba(255,255,255,0.55);
+            background: rgba(255,255,255,0.05);
+        }
+        .cursor-ring.press { transform-origin: center; border-color: rgba(255,255,255,0.85); }
+        .cursor-dot {
+            width: 4px;
+            height: 4px;
+            margin: -2px 0 0 -2px;
+            background: rgba(255,255,255,0.9);
+            border-radius: 50%;
+            transition: transform 0.06s linear, opacity 0.3s ease;
+        }
+        .cursor-ring.on, .cursor-dot.on { opacity: 1; }
+
+        /* —— 顶部滚动进度：一条会走的光 —— */
+        .scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            z-index: 130;
+            pointer-events: none;
+            transform: scaleX(0);
+            transform-origin: left center;
+            background: linear-gradient(90deg, rgba(255,255,255,0.25), #fff 55%, rgba(255,255,255,0.6));
+            box-shadow: 0 0 12px rgba(255,255,255,0.35);
+        }
+
+        /* —— 导航：往下滚收起，往上滚放出 —— */
+        .navbar { transition: transform 0.35s cubic-bezier(0.22,0.61,0.36,1), background 0.3s; }
+        .navbar.nav-hidden { transform: translateY(-100%); }
+
+        /* —— 内容入场 —— */
+        body.reveal-ready .reveal {
+            opacity: 0;
+            transform: translateY(26px);
+            transition: opacity 0.8s cubic-bezier(0.22,0.61,0.36,1),
+                        transform 0.8s cubic-bezier(0.22,0.61,0.36,1);
+            transition-delay: calc(var(--i, 0) * 70ms);
+        }
+        body.reveal-ready .reveal.fade-only { transform: none; }
+        body.reveal-ready .reveal.in { opacity: 1; transform: none; }
+
+        /* —— 项目卡：跟着鼠标做小角度立体倾斜 + 一块柔光 —— */
+        .project-card {
+            position: relative;
+            --rx: 0deg;
+            --ry: 0deg;
+            --mx: 50%;
+            --my: 50%;
+            transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry));
+            transition: transform 0.25s ease-out, border-color 0.3s, box-shadow 0.3s;
+            will-change: transform;
+        }
+        .project-card:hover {
+            transform: perspective(900px) rotateX(var(--rx)) rotateY(var(--ry)) translateY(-4px);
+        }
+        .project-card::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.35s ease;
+            background: radial-gradient(240px circle at var(--mx) var(--my), rgba(255,255,255,0.09), transparent 62%);
+        }
+        .project-card:hover::after { opacity: 1; }
+
+        /* —— 技能 / 联系卡的小反馈 —— */
+        .skill-card .skill-icon { transition: transform 0.35s cubic-bezier(0.22,0.61,0.36,1), filter 0.35s; }
+        .skill-card:hover .skill-icon { transform: translateY(-3px) scale(1.12); filter: drop-shadow(0 0 12px rgba(255,255,255,0.25)); }
+        .contact-card .contact-icon { transition: transform 0.35s cubic-bezier(0.22,0.61,0.36,1), filter 0.35s; }
+        .contact-card:hover .contact-icon { transform: translateY(-3px) scale(1.1); filter: drop-shadow(0 0 12px rgba(255,255,255,0.22)); }
+
+        /* —— 头像做成一颗行星：外面套两圈倾斜轨道 —— */
+        .avatar-orbit { position: relative; width: 200px; margin: 0 auto; }
+        .avatar-orbit::before,
+        .avatar-orbit::after {
+            content: '';
+            position: absolute;
+            inset: -18px;
+            border: 1px solid rgba(255,255,255,0.09);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        .avatar-orbit::before { inset: -16px; transform: rotate(-22deg) scaleY(0.34); border-color: rgba(255,255,255,0.14); }
+        .avatar-orbit::after { display: none; }
+
+        /* —— 时钟下面的一行“时刻感” —— */
+        .clock-mood {
+            font-size: 0.72rem;
+            letter-spacing: 2px;
+            color: #8c8c8c;
+            font-weight: 300;
+            margin-top: 2px;
+        }
+
+        /* —— 右下角：动效开关（省电 / 安静模式） —— */
+        .calm-toggle {
+            position: fixed;
+            right: 22px;
+            bottom: 22px;
+            z-index: 90;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.14);
+            background: rgba(16,16,16,0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        .calm-toggle:hover { border-color: rgba(255,255,255,0.45); }
+        .calm-toggle span {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 0.3s, opacity 0.3s, box-shadow 0.3s;
+            box-shadow: 0 0 10px rgba(255,255,255,0.55);
+        }
+        .calm-toggle[aria-pressed="true"] span {
+            transform: scale(0.72);
+            opacity: 0.35;
+            box-shadow: none;
+        }
+
+        /* —— 双击空白处的全屏微闪 —— */
+        .flash {
+            position: fixed;
+            inset: 0;
+            z-index: 5;
+            background: #fff;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .flash.fire { animation: flashFire 0.5s ease-out forwards; }
+        @keyframes flashFire {
+            0% { opacity: 0; }
+            12% { opacity: 0.14; }
+            100% { opacity: 0; }
+        }
+
+        @media (max-width: 768px) {
+            .calm-toggle { right: 14px; bottom: 14px; width: 34px; height: 34px; }
+            .cursor-ring, .cursor-dot { display: none; }
+        }
+    </style>
+</head>
+<body id="top">
+    <a class="skip-link" href="#main">跳到主要内容</a>
+
+    <!-- 氛围层：颗粒、扫描线、暗角，都是纯静态，几乎不耗性能 -->
+    <div class="grain" aria-hidden="true"></div>
+    <div class="atmos" aria-hidden="true"></div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+    <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+
+    <canvas id="particlesCanvas" aria-hidden="true"></canvas>
+
+    <!-- 开机遮罩：约 0.7 秒后自动淡出，可把 script 里的 720 改小或去掉 -->
+    <div class="boot" id="boot" aria-hidden="true">
+        <div class="boot-mark">FSRM</div>
+        <div class="boot-bar"><i></i></div>
+        <div class="boot-sub">浮生若梦的园区</div>
+    </div>
+
+    <button class="calm-toggle" id="calmToggle" type="button" aria-label="暂停背景动效" aria-pressed="false" title="暂停/恢复背景动效">
+        <span></span>
+    </button>
+
+    <nav class="navbar" aria-label="主导航">
+        <a class="logo" href="#top" aria-label="浮生若梦的园区 首页">FSRM</a>
+        <ul class="nav-links">
+            <li><a href="#about">关于</a></li>
+            <li><a href="#skills">技能</a></li>
+            <li><a href="#projects">项目</a></li>
+            <li><a href="#contact">联系</a></li>
+        </ul>
+    </nav>
+
+    <div class="main-content">
+        <main id="main">
+        <section class="hero">
+            <div class="glitch-wrapper">
+                <h1 class="glitch">浮生若梦的园区</h1>
+            </div>
+            <p class="subtitle">/// EXPLORE · CREATE · INNOVATE ///</p>
+
+            <!-- 宇宙时钟：日期 + 星期同一行，时间在下一行 -->
+            <div class="cosmic-clock" id="cosmicClock" role="timer" aria-live="off" aria-label="当前日期与时间">
+                <div class="clock-row">
+                    <time class="clock-date" id="clockDate" datetime="">2024 · 05 · 23</time>
+                    <span class="clock-weekday" id="clockWeekday">Sat</span>
+                </div>
+                <div class="clock-row">
+                    <span class="clock-time"><span id="clockH">14</span><span class="clock-colon">:</span><span id="clockM">30</span><span class="clock-colon">:</span><span id="clockS">00</span></span>
+                </div>
+                <div class="clock-row">
+                    <span class="clock-mood" id="clockMood">深夜 · 只剩屏幕的光</span>
+                </div>
+            </div>
+
+            <a class="scroll-indicator" href="#about" aria-label="向下滚动，前往关于"><span>向下滚动</span><div class="line"></div></a>
+        </section>
+
+        <section id="about" class="section">
+            <div class="section-header"><div class="section-tag">01 / 关于</div><h2>关于我</h2><div class="divider"></div></div>
+            <div class="about-grid">
+                <div class="avatar-orbit">
+                    <div class="about-avatar" aria-hidden="true">👤</div>
+                </div>
+                <div class="about-text">
+                    <!-- 【替换】把占位文字换成你自己的介绍，2~3 句足够 -->
+                    <p>你好，我是 <span class="placeholder">你的名字</span>。</p>
+                    <p>这里是关于你的介绍内容。<span class="placeholder">点击编辑</span></p>
+                </div>
+            </div>
+        </section>
+
+        <section id="skills" class="section">
+            <div class="section-header"><div class="section-tag">02 / 技能</div><h2>技能 &amp; 技术栈</h2><div class="divider"></div></div>
+            <div class="skills-grid">
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">💻</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🎨</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">⚙️</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">📱</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">☁️</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🔧</div><div class="skill-name">技能名称</div></div>
+            </div>
+        </section>
+
+        <section id="projects" class="section">
+            <div class="section-header"><div class="section-tag">03 / 项目</div><h2>项目作品</h2><div class="divider"></div></div>
+            <div class="projects-grid">
+                <!-- 【替换】每张卡片加个真实链接：<a class="project-card" href="https://...">，截图放进 project-image -->
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
+            </div>
+        </section>
+
+        <section id="contact" class="section">
+            <div class="section-header"><div class="section-tag">04 / 联系</div><h2>联系方式</h2><div class="divider"></div></div>
+            <div class="contact-grid">
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">📧</div><div class="contact-label">邮箱</div><div class="contact-value">your@email.com</div></div>
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">💬</div><div class="contact-label">微信</div><div class="contact-value">your-wechat</div></div>
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">🐙</div><div class="contact-label">GitHub</div><div class="contact-value">github.com/you</div></div>
+            </div>
+        </section>
+        </main>
+        <footer class="footer">© <span id="footerYear">2024</span> 浮生若梦的园区 · All Rights Reserved</footer>
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ============ 1. 星空背景（性能优化版） ============ */
+        const canvas = document.getElementById('particlesCanvas');
+        const ctx = canvas.getContext('2d');
+        const glitchWrap = document.querySelector('.glitch-wrapper');
+        if (!ctx) return;
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const coarse = window.matchMedia('(pointer: coarse)').matches;
+        // 高分屏按设备像素比绘制，最多 2 倍，兼顾清晰度与开销
+        const DPR = Math.min(window.devicePixelRatio || 1, 2);
+
+        let W = 0, H = 0;
+        let particles = [];
+        const supernovae = [];
+        const ripples = [];
+        const mouse = { x: -1000, y: -1000 };
+        let mouseDown = false, mouseX = -1000, mouseY = -1000;
+
+        // 背景视差：由鼠标位置驱动，逐帧平滑逼近
+        let parTX = 0, parTY = 0, parX = 0, parY = 0;
+        let lastRippleTime = 0;
+        const RIPPLE_COOLDOWN = 200;
+        let spawnTimer = 0;
+        let spawnInterval = 120;
+        let rafId = null;
+        let manualPause = false;   // 右下角“动效开关”用
+
+        const MAX_NOVA = coarse ? 3 : 5;
+        const LINK = 120;
+        const LINK2 = LINK * LINK;
+
+        // 星芒预渲染成贴图：每帧直接 drawImage，不再逐帧创建渐变对象
+        const SPRITE_R = 96;
+        const spriteCache = new Map();
+
+        function getSprite(color) {
+            const key = color.r + '_' + color.g + '_' + color.b;
+            let cv = spriteCache.get(key);
+            if (cv) return cv;
+
+            cv = document.createElement('canvas');
+            cv.width = cv.height = SPRITE_R * 2;
+            const g = cv.getContext('2d');
+            const cx = SPRITE_R;
+            const rgb = color.r + ',' + color.g + ',' + color.b;
+
+            function bar(angle, len, half, peak) {
+                g.save();
+                g.translate(cx, cx);
+                g.rotate(angle);
+                const lg = g.createLinearGradient(-len, 0, len, 0);
+                lg.addColorStop(0, 'rgba(' + rgb + ',0)');
+                lg.addColorStop(0.3, 'rgba(' + rgb + ',' + peak + ')');
+                lg.addColorStop(0.5, 'rgba(255,255,255,1)');
+                lg.addColorStop(0.7, 'rgba(' + rgb + ',' + peak + ')');
+                lg.addColorStop(1, 'rgba(' + rgb + ',0)');
+                g.fillStyle = lg;
+                g.fillRect(-len, -half, len * 2, half * 2);
+                g.restore();
+            }
+
+            bar(0, SPRITE_R, 1.6, 0.75);
+            bar(Math.PI / 2, SPRITE_R, 1.6, 0.75);
+            bar(Math.PI / 4, SPRITE_R * 0.55, 0.9, 0.42);
+
+            const cg = g.createRadialGradient(cx, cx, 0, cx, cx, SPRITE_R * 0.3);
+            cg.addColorStop(0, 'rgba(255,255,255,1)');
+            cg.addColorStop(0.25, 'rgba(' + rgb + ',0.9)');
+            cg.addColorStop(1, 'rgba(' + rgb + ',0)');
+            g.fillStyle = cg;
+            g.beginPath();
+            g.arc(cx, cx, SPRITE_R * 0.3, 0, Math.PI * 2);
+            g.fill();
+
+            spriteCache.set(key, cv);
+            return cv;
+        }
+
+        const NOVA_COLORS = [
+            { r: 180, g: 210, b: 255 }, { r: 255, g: 230, b: 200 },
+            { r: 220, g: 200, b: 255 }, { r: 255, g: 210, b: 210 },
+            { r: 200, g: 255, b: 230 }, { r: 255, g: 255, b: 220 }
+        ];
+
+        function resize() {
+            W = window.innerWidth;
+            H = window.innerHeight;
+            canvas.width = Math.round(W * DPR);
+            canvas.height = Math.round(H * DPR);
+            canvas.style.width = W + 'px';
+            canvas.style.height = H + 'px';
+            ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        }
+
+        class Supernova {
+            constructor() {
+                this.x = Math.random() * W;
+                this.y = Math.random() * H;
+                this.spikeLength = 12 + Math.random() * 28;
+                const roll = Math.random();
+                if (roll < 0.5) this.maxBrightness = 0.2 + Math.random() * 0.2;
+                else if (roll < 0.8) this.maxBrightness = 0.5 + Math.random() * 0.25;
+                else this.maxBrightness = 0.85 + Math.random() * 0.15;
+                this.brightness = 0;
+                this.phase = 'growing';
+                this.growSpeed = 0.004 + Math.random() * 0.008 + this.maxBrightness * 0.005;
+                this.fadeSpeed = 0.003 + Math.random() * 0.017;
+                this.shockwave = null;
+                this.peakDuration = 0;
+                this.maxPeak = 40 + Math.floor(Math.random() * 70);
+                this.shockwaveSpeed = 2 + Math.random() * 18;
+                this.color = NOVA_COLORS[Math.floor(Math.random() * NOVA_COLORS.length)];
+                this.spinning = Math.random() < 0.5;
+                this.spinSpeed = (Math.random() - 0.5) * 0.025;
+                this.currentRotation = Math.random() * Math.PI / 4;
+                this.sprite = getSprite(this.color);
+            }
+
+            update() {
+                if (this.spinning) this.currentRotation += this.spinSpeed;
+
+                if (this.phase === 'growing') {
+                    this.brightness += this.growSpeed;
+                    if (this.brightness >= this.maxBrightness) {
+                        this.brightness = this.maxBrightness;
+                        this.phase = 'peak';
+                        this.peakDuration = 0;
+                        this.shockwave = { radius: this.spikeLength * 0.5, strength: 0.4 + this.maxBrightness * 0.5 };
+                    }
+                } else if (this.phase === 'peak') {
+                    this.peakDuration++;
+                    if (this.shockwave) {
+                        this.shockwave.radius += this.shockwaveSpeed;
+                        this.shockwave.strength *= 0.95;
+                        if (this.shockwave.strength < 0.02 || this.shockwave.radius > 600) this.shockwave = null;
+                    }
+                    if (this.peakDuration > this.maxPeak) this.phase = 'fading';
+                } else if (this.phase === 'fading') {
+                    this.brightness -= this.fadeSpeed;
+                    if (this.shockwave) {
+                        this.shockwave.radius += this.shockwaveSpeed;
+                        this.shockwave.strength *= 0.95;
+                        if (this.shockwave.strength < 0.02 || this.shockwave.radius > 600) this.shockwave = null;
+                    }
+                    if (this.brightness <= 0.005) this.phase = 'dead';
+                }
+            }
+
+            isDead() { return this.phase === 'dead' && !this.shockwave; }
+
+            draw() {
+                const b = this.brightness;
+                if (b > 0.004) {
+                    const len = Math.max(5, this.spikeLength * (0.4 + b * 0.6));
+                    ctx.save();
+                    ctx.translate(this.x, this.y);
+                    if (this.spinning) ctx.rotate(this.currentRotation);
+                    ctx.globalCompositeOperation = 'lighter';
+                    ctx.globalAlpha = Math.min(1, b * 1.5);
+                    ctx.drawImage(this.sprite, -len, -len, len * 2, len * 2);
+                    ctx.restore();
+                }
+                const sw = this.shockwave;
+                if (sw && sw.strength > 0.015) {
+                    // 冲击波的亮度跟星体自身亮度挂钩，暗星不会留下一个"无主的光圈"
+                    const ringAlpha = sw.strength * 0.5 * Math.min(1, 0.12 + b * 1.2);
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, sw.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = 'rgba(200,210,255,' + ringAlpha + ')';
+                    ctx.lineWidth = 3 * sw.strength + 0.3;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        class Particle {
+            constructor() { this.reset(); }
+
+            reset() {
+                this.x = Math.random() * W;
+                this.y = Math.random() * H;
+                this.size = Math.random() * 1.5 + 0.5;
+                this.speedX = (Math.random() - 0.5) * 0.3;
+                this.speedY = (Math.random() - 0.5) * 0.3;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                // 用距离平方比较，只有真正进入范围的粒子才做开方
+                if (mouseDown) {
+                    const dx = mouseX - this.x, dy = mouseY - this.y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < 78400 && d2 > 1) {
+                        const d = Math.sqrt(d2);
+                        const f = (280 - d) / 280;
+                        const push = f * f * 0.6;
+                        this.x += (dx / d) * push;
+                        this.y += (dy / d) * push;
+                    }
+                } else {
+                    const dx = mouse.x - this.x, dy = mouse.y - this.y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < 25600 && d2 > 1) {
+                        const d = Math.sqrt(d2);
+                        const f = (160 - d) / 160;
+                        this.x -= (dx / d) * f * 0.03;
+                        this.y -= (dy / d) * f * 0.03;
+                    }
+                }
+
+                for (let i = 0; i < ripples.length; i++) {
+                    const rip = ripples[i];
+                    if (rip.strength <= 0.003) continue;
+                    const rdx = this.x - rip.x, rdy = this.y - rip.y;
+                    const r2 = rdx * rdx + rdy * rdy;
+                    const rr = rip.radius;
+                    if (r2 < rr * rr && r2 > (rr - 14) * (rr - 14) && r2 > 1) {
+                        const rd = Math.sqrt(r2);
+                        this.x += (rdx / rd) * rip.strength * 2;
+                        this.y += (rdy / rd) * rip.strength * 2;
+                    }
+                }
+
+                for (let i = 0; i < supernovae.length; i++) {
+                    const sn = supernovae[i];
+                    const sw = sn.shockwave;
+                    if (!sw || sw.strength < 0.015) continue;
+                    const rdx = this.x - sn.x, rdy = this.y - sn.y;
+                    const r2 = rdx * rdx + rdy * rdy;
+                    const rr = sw.radius;
+                    if (r2 < rr * rr && r2 > (rr - 16) * (rr - 16) && r2 > 1) {
+                        const rd = Math.sqrt(r2);
+                        this.x += (rdx / rd) * sw.strength * 3;
+                        this.y += (rdy / rd) * sw.strength * 3;
+                    }
+                }
+
+                this.x += this.speedX;
+                this.y += this.speedY;
+
+                if (this.x < -50) this.x = W + 50;
+                else if (this.x > W + 50) this.x = -50;
+                if (this.y < -50) this.y = H + 50;
+                else if (this.y > H + 50) this.y = -50;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255,255,255,' + this.opacity + ')';
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(
+                Math.floor((W * H) / (coarse ? 11000 : 7000)),
+                coarse ? 90 : 150
+            );
+            for (let i = 0; i < count; i++) particles.push(new Particle());
+        }
+
+        function drawConnections() {
+            for (let i = 0; i < particles.length; i++) {
+                const a = particles[i];
+                for (let j = i + 1; j < particles.length; j++) {
+                    const b = particles[j];
+                    const dx = a.x - b.x, dy = a.y - b.y;
+                    const d2 = dx * dx + dy * dy;
+                    if (d2 < LINK2) {
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y);
+                        ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = 'rgba(255,255,255,' + (1 - Math.sqrt(d2) / LINK) * 0.12 + ')';
+                        ctx.lineWidth = 0.4;
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        function addRipple(x, y) {
+            const now = Date.now();
+            if (now - lastRippleTime < RIPPLE_COOLDOWN) return;
+            lastRippleTime = now;
+            ripples.push({ x: x, y: y, radius: 5, speed: 4 + Math.random() * 4, strength: 0.4 });
+            while (ripples.length > 5) ripples.shift();
+        }
+
+        function render() {
+            ctx.clearRect(0, 0, W, H);
+
+            // 平滑逼近鼠标位置，得到缓慢的视差
+            parX += (parTX - parX) * 0.055;
+            parY += (parTY - parY) * 0.055;
+
+            spawnTimer++;
+            if (spawnTimer >= spawnInterval) {
+                spawnTimer = 0;
+                spawnInterval = 80 + Math.floor(Math.random() * 200);
+                const roll = Math.random();
+                const count = roll < 0.4 ? 1 : roll < 0.7 ? 2 : roll < 0.9 ? 3 : 4;
+                for (let i = 0; i < count; i++) {
+                    if (supernovae.length < MAX_NOVA) supernovae.push(new Supernova());
+                }
+            }
+
+            // 远景层：星芒和冲击波，位移小
+            ctx.save();
+            ctx.translate(parX * 5, parY * 5);
+
+            for (let i = supernovae.length - 1; i >= 0; i--) {
+                supernovae[i].update();
+                supernovae[i].draw();
+                if (supernovae[i].isDead()) supernovae.splice(i, 1);
+            }
+
+            for (let i = ripples.length - 1; i >= 0; i--) {
+                ripples[i].radius += ripples[i].speed;
+                ripples[i].strength *= 0.94;
+                if (ripples[i].strength < 0.003 || ripples[i].radius > 800) ripples.splice(i, 1);
+            }
+            for (let i = 0; i < ripples.length; i++) {
+                const rip = ripples[i];
+                ctx.beginPath();
+                ctx.arc(rip.x, rip.y, rip.radius, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(200,200,255,' + rip.strength * 0.45 + ')';
+                ctx.lineWidth = 1.5 * rip.strength + 0.3;
+                ctx.stroke();
+            }
+            ctx.restore();
+
+            // 近景层：星点与连线，位移大
+            ctx.save();
+            ctx.translate(parX * 14, parY * 14);
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            drawConnections();
+            ctx.restore();
+
+            // 标题跟着鼠标轻轻呼吸
+            if (glitchWrap) {
+                glitchWrap.style.transform = 'translate3d(' +
+                    (parX * 7).toFixed(2) + 'px,' + (parY * 5).toFixed(2) + 'px,0)';
+            }
+        }
+
+        function loop() {
+            rafId = requestAnimationFrame(loop);
+            render();
+        }
+
+        function start() {
+            if (manualPause) return;
+            if (rafId === null) loop();
+        }
+
+        function stop() {
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+                rafId = null;
+            }
+        }
+
+        // 手机滑动页面时不要误触“吸引粒子 + 涟漪”
+        let touchOrigin = null;
+
+        function isInteractive(target) {
+            if (!target || !target.closest) return false;
+            return !!(target.closest('.project-card') || target.closest('.skill-card') ||
+                target.closest('.contact-card') || target.closest('a') || target.closest('button'));
+        }
+
+        document.addEventListener('mousemove', function (e) {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+            if (mouseDown) { mouseX = e.clientX; mouseY = e.clientY; }
+            parTX = (e.clientX / window.innerWidth) * 2 - 1;
+            parTY = (e.clientY / window.innerHeight) * 2 - 1;
+        }, { passive: true });
+
+        document.addEventListener('mousedown', function (e) {
+            if (e.button !== 0 || isInteractive(e.target)) return;
+            mouseDown = true;
+            mouseX = e.clientX;
+            mouseY = e.clientY;
+        });
+
+        document.addEventListener('mouseup', function (e) {
+            mouseDown = false;
+            if (isInteractive(e.target)) return;
+            addRipple(e.clientX, e.clientY);
+        });
+
+        document.addEventListener('touchstart', function (e) {
+            if (isInteractive(e.target)) return;
+            const t = e.touches[0];
+            if (!t) return;
+            mouseDown = true;
+            mouseX = t.clientX;
+            mouseY = t.clientY;
+            touchOrigin = { x: t.clientX, y: t.clientY };
+        }, { passive: true });
+
+        document.addEventListener('touchend', function (e) {
+            mouseDown = false;
+            const t = e.changedTouches[0];
+            if (!t) { touchOrigin = null; return; }
+            const moved = touchOrigin
+                ? Math.abs(t.clientX - touchOrigin.x) + Math.abs(t.clientY - touchOrigin.y)
+                : 0;
+            touchOrigin = null;
+            if (moved > 14) return;
+            addRipple(t.clientX, t.clientY);
+        }, { passive: true });
+
+        // 切到后台标签时暂停整个动画循环
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) stop();
+            else if (!reduceMotion) start();
+        });
+
+        let resizeTimer = 0;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () {
+                resize();
+                supernovae.length = 0;
+                ripples.length = 0;
+                initParticles();
+                if (reduceMotion) render();
+            }, 180);
+        }, { passive: true });
+
+        resize();
+        initParticles();
+        supernovae.push(new Supernova(), new Supernova(), new Supernova());
+
+        if (reduceMotion) render();
+        else start();
+
+        /* ============ 2. 导航与滚动 ============ */
+        const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+        const navbar = document.querySelector('.navbar');
+
+        document.querySelectorAll('a[href^="#"]').forEach(function (a) {
+            a.addEventListener('click', function (e) {
+                const href = a.getAttribute('href');
+                if (href === '#') return;
+                const target = document.querySelector(href);
+                if (!target) return;
+                e.preventDefault();
+                target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+            });
+        });
+
+        let scrollTicking = false;
+        let lastScrollY = window.scrollY;
+        const progressEl = document.getElementById('scrollProgress');
+
+        function onScrollFrame() {
+            const y = window.scrollY;
+
+            navbar.style.background = y > 100 ? 'rgba(10,10,10,0.95)' : 'rgba(10,10,10,0.85)';
+
+            const max = document.documentElement.scrollHeight - window.innerHeight;
+            if (progressEl) {
+                progressEl.style.transform = 'scaleX(' + (max > 0 ? Math.min(y / max, 1) : 0) + ')';
+            }
+
+            // 向下滚收起导航，向上滚放出来
+            if (y > 160 && y > lastScrollY + 6) navbar.classList.add('nav-hidden');
+            else if (y < lastScrollY - 6 || y < 160) navbar.classList.remove('nav-hidden');
+
+            lastScrollY = y;
+            scrollTicking = false;
+        }
+
+        window.addEventListener('scroll', function () {
+            if (scrollTicking) return;
+            scrollTicking = true;
+            requestAnimationFrame(onScrollFrame);
+        }, { passive: true });
+
+        onScrollFrame();
+
+        if ('IntersectionObserver' in window) {
+            const spy = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    const id = '#' + en.target.id;
+                    navLinks.forEach(function (a) {
+                        a.classList.toggle('active', a.getAttribute('href') === id);
+                    });
+                });
+            }, { rootMargin: '-45% 0px -50% 0px' });
+            document.querySelectorAll('section[id]').forEach(function (s) { spy.observe(s); });
+        }
+
+        /* ============ 3. 现实日期时钟 ============ */
+        (function () {
+            const dateEl = document.getElementById('clockDate');
+            const hEl = document.getElementById('clockH');
+            const mEl = document.getElementById('clockM');
+            const sEl = document.getElementById('clockS');
+            const weekdayEl = document.getElementById('clockWeekday');
+            const moodEl = document.getElementById('clockMood');
+            if (!dateEl || !hEl || !mEl || !sEl || !weekdayEl) return;
+
+            const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            let timer = null;
+
+            function pad(n) { return n < 10 ? '0' + n : '' + n; }
+
+            // 按小时给一句“此刻”的短句，让时钟有点人味
+            function moodFor(h) {
+                if (h < 5) return '深夜 · 只剩屏幕的光';
+                if (h < 8) return '清晨 · 天刚亮起来';
+                if (h < 11) return '上午 · 适合开始';
+                if (h < 13) return '正午 · 光线最盛的时候';
+                if (h < 17) return '午后 · 一天还很宽';
+                if (h < 19) return '黄昏 · 天色正在收拢';
+                if (h < 23) return '夜晚 · 适合胡思乱想';
+                return '深夜 · 只剩屏幕的光';
+            }
+
+            function updateClock() {
+                const now = new Date();
+                const y = now.getFullYear();
+                const mo = pad(now.getMonth() + 1);
+                const d = pad(now.getDate());
+
+                // 只改文本节点，不重写 innerHTML
+                dateEl.textContent = y + ' · ' + mo + ' · ' + d;
+                dateEl.setAttribute('datetime', y + '-' + mo + '-' + d);
+                hEl.textContent = pad(now.getHours());
+                mEl.textContent = pad(now.getMinutes());
+                sEl.textContent = pad(now.getSeconds());
+                weekdayEl.textContent = WEEKDAYS[now.getDay()];
+                if (moodEl) moodEl.textContent = moodFor(now.getHours());
+            }
+
+            // 对齐到整秒，避免 setInterval 长期漂移
+            function tick() {
+                updateClock();
+                clearTimeout(timer);
+                timer = setTimeout(tick, 1000 - (Date.now() % 1000) + 20);
+            }
+
+            updateClock();
+            tick();
+        })();
+
+        /* ============ 4. 页脚年份 ============ */
+        const yearEl = document.getElementById('footerYear');
+        if (yearEl) yearEl.textContent = new Date().getFullYear();
+
+        /* ============ 5. 开机遮罩 ============ */
+        const bootEl = document.getElementById('boot');
+        if (bootEl) setTimeout(function () { bootEl.classList.add('done'); }, 720);
+
+        /* ============ 6. 内容随滚动依次入场 ============ */
+        (function () {
+            if (reduceMotion || !('IntersectionObserver' in window)) return;
+
+            const targets = [];
+            document.querySelectorAll('.section').forEach(function (sec) {
+                const items = sec.querySelectorAll('.section-header, .about-grid > *, .skill-card, .project-card, .contact-card');
+                Array.prototype.forEach.call(items, function (el, i) {
+                    el.classList.add('reveal');
+                    if (el.classList.contains('project-card')) el.classList.add('fade-only');
+                    el.style.setProperty('--i', String(i));
+                    targets.push(el);
+                });
+            });
+
+            const io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    en.target.classList.add('in');
+                    io.unobserve(en.target);
+                });
+            }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+
+            targets.forEach(function (el) { io.observe(el); });
+
+            // 放在最后加：万一前面出错，内容也不会被藏起来
+            document.body.classList.add('reveal-ready');
+        })();
+
+        /* ============ 7. 项目卡跟随鼠标做小角度倾斜 ============ */
+        (function () {
+            if (reduceMotion || !window.matchMedia('(hover: hover)').matches) return;
+
+            document.querySelectorAll('.project-card').forEach(function (card) {
+                card.addEventListener('pointermove', function (e) {
+                    const r = card.getBoundingClientRect();
+                    const x = (e.clientX - r.left) / r.width;
+                    const y = (e.clientY - r.top) / r.height;
+                    card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+                    card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+                    card.style.setProperty('--ry', ((x - 0.5) * 8).toFixed(2) + 'deg');
+                    card.style.setProperty('--rx', ((0.5 - y) * 8).toFixed(2) + 'deg');
+                });
+                card.addEventListener('pointerleave', function () {
+                    card.style.setProperty('--rx', '0deg');
+                    card.style.setProperty('--ry', '0deg');
+                });
+            });
+        })();
+
+        /* ============ 8. 光标光环 ============ */
+        (function () {
+            if (!window.matchMedia('(pointer: fine)').matches) return;
+
+            const ring = document.getElementById('cursorRing');
+            const dot = document.getElementById('cursorDot');
+            if (!ring || !dot) return;
+
+            let shown = false;
+
+            document.addEventListener('mousemove', function (e) {
+                const t = 'translate3d(' + e.clientX + 'px,' + e.clientY + 'px,0)';
+                ring.style.transform = t;
+                dot.style.transform = t;
+                if (!shown) {
+                    shown = true;
+                    ring.classList.add('on');
+                    dot.classList.add('on');
+                }
+            }, { passive: true });
+
+            document.addEventListener('mouseover', function (e) {
+                if (!e.target || !e.target.closest) return;
+                const hot = e.target.closest('a, button, .project-card, .skill-card, .contact-card');
+                ring.classList.toggle('hot', !!hot);
+            });
+
+            document.addEventListener('mousedown', function () { ring.classList.add('press'); });
+            document.addEventListener('mouseup', function () { ring.classList.remove('press'); });
+
+            document.addEventListener('mouseleave', function () {
+                shown = false;
+                ring.classList.remove('on');
+                dot.classList.remove('on');
+            });
+        })();
+
+        /* ============ 9. 右下角动效开关（会记住选择） ============ */
+        (function () {
+            const btn = document.getElementById('calmToggle');
+            if (!btn) return;
+
+            function apply(on) {
+                manualPause = on;
+                btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+                btn.setAttribute('aria-label', on ? '恢复背景动效' : '暂停背景动效');
+                if (on) {
+                    stop();
+                    render();   // 定格一帧，暂停后仍能看到静态星空
+                } else {
+                    start();
+                }
+            }
+
+            let saved = false;
+            try { saved = localStorage.getItem('fsrm-calm') === '1'; } catch (err) { saved = false; }
+            if (saved) apply(true);
+
+            btn.addEventListener('click', function () {
+                const next = !manualPause;
+                apply(next);
+                try { localStorage.setItem('fsrm-calm', next ? '1' : '0'); } catch (err) {}
+            });
+        })();
+
+        /* ============ 10. 彩蛋：双击空白处，来一次超新星爆发 ============ */
+        (function () {
+            const flash = document.getElementById('flash');
+            document.addEventListener('dblclick', function (e) {
+                if (isInteractive(e.target)) return;
+
+                ripples.push({ x: e.clientX, y: e.clientY, radius: 6, speed: 26, strength: 1.6 });
+
+                const nova = new Supernova();
+                nova.x = e.clientX;
+                nova.y = e.clientY;
+                supernovae.push(nova);
+
+                if (flash) {
+                    flash.classList.remove('fire');
+                    void flash.offsetWidth;   // 强制重排，重启动画
+                    flash.classList.add('fire');
+                }
+            });
+        })();
+    })();
+    </script>
+</body>
+</html>
