@@ -1870,7 +1870,7 @@
                 '}',
 
                 /* 盘的半厚度：内缘略薄、外缘渐厚（h/r ≈ 0.07~0.13） */
-                'float thickOf(float r){ return 0.065 * r + 0.32; }',
+                'float thickOf(float r){ return 0.095 * r + 0.55; }',
 
                 /* 赤道面上的薄盘采样：负责锐利的细丝、环缝、光子环这些“结构”。
                    体积那一层只补厚度辉光，结构还是靠这里。 */
@@ -1913,12 +1913,12 @@
                 '  dens *= 0.60 + 0.55 * smoothstep(0.30, 0.85, n1);',
                 '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.60, DOUT, r));',
                 '  prof *= 0.40 + 0.90 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
-                '  float vert = exp(-3.2 * hf * hf) + 0.22 * exp(-0.8 * hf * hf);',
+                '  float vert = exp(-2.4 * hf * hf) + 0.30 * exp(-0.7 * hf * hf);',
                 '  float boost = clamp(g, 0.05, 3.0);',
-                '  float emission = prof * dens * vert * pow(boost, 3.0) * 1.55;',
+                '  float emission = prof * dens * vert * pow(boost, 3.0) * 1.45;',
                 '  float temp = 1.15 * boost * (1.0 - 0.40 * (r - ISCO) / (DOUT - ISCO));',
                 '  vec3 col = blackbody(temp) * emission;',
-                '  float alpha = clamp(dens * prof * vert * 0.55, 0.0, 1.0);',
+                '  float alpha = clamp(dens * prof * vert * 0.62, 0.0, 1.0);',
                 '  return vec4(col, alpha);',
                 '}',
 
@@ -1987,12 +1987,13 @@
                 '    float R0 = length(prev);',
                 '    float H = thickOf(R0);',
                 /* 接近盘体积时把步长压细，才能沿路径累积出厚度 */
-                '    float inBand = step(ISCO - 1.0, R0) * step(R0, DOUT + 1.2) * step(abs(prev.y), H * 2.8);',
+                '    float inBand = smoothstep(ISCO - 1.0, ISCO - 0.15, R0) * (1.0 - smoothstep(DOUT - 0.8, DOUT + 1.4, R0))',
+                '                 * (1.0 - smoothstep(H * 1.9, H * 3.4, abs(prev.y)));',
                 '    float dt = clamp(0.05 * R0, 0.012, 1.1);',
                 /* 阴影与光子环附近曲率最大，步长不压细就会漏掉盘面交叉，环上出现缺口 */
                 '    if (R0 < 8.0) dt = min(dt, 0.17);',
                 '    if (R0 < 4.0) dt = min(dt, 0.085);',
-                '    if (inBand > 0.5) dt = min(dt, max(0.090, H * 0.34));',
+                '    if (inBand > 0.5) dt = min(dt, clamp(H * 0.30, 0.10, 0.48));',
 
                 '    vec3 k1v = accel(pos, h2);',
                 '    vec3 k1x = vel;',
@@ -2057,6 +2058,9 @@
 
                 '  col = 1.0 - exp(-col * 0.98);',
                 '  col = pow(max(col, 0.0), vec3(0.95));',
+                /* 8bit 输出下平滑渐变会出现色阶断带，加一点亚像素噪声把台阶打散 */
+                '  col += (hash21(gl_FragCoord.xy * 1.37) - 0.5) * 0.0045;',
+                '  col = clamp(col, 0.0, 1.0);',
                 '  gl_FragColor = vec4(col, 1.0);',
                 '}'
             ].join('\n');
