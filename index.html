@@ -1729,10 +1729,10 @@
                 '  float om = sqrt(0.5 / (r*r*r));',
                 '  float spinAngle = phi + om * t * 9.0;',
                 '  float n1 = fbm(vec2(r * 2.2, spinAngle * 1.1));',
-                '  float n2 = fbm(vec2(r * 7.0, spinAngle * 3.4 - t * 0.25));',
+                '  float n2 = fbm(vec2(r * 4.2, spinAngle * 2.6 - t * 0.25));',
                 '  float dens = 0.35 + 0.85 * n1 + 0.35 * n2;',
-                '  float fil = 0.5 + 0.5 * sin(r * 17.0 - t * 0.45 + n1 * 7.0);',
-                '  dens *= 0.62 + 0.52 * fil;',
+                '  float fil = 0.5 + 0.5 * sin(r * 7.5 - t * 0.45 + n1 * 5.0);',
+                '  dens *= 0.66 + 0.34 * fil;',
                 '  float gap = fbm(vec2(phi * 1.6 + t * 0.06, r * 1.4));',
                 '  dens *= smoothstep(0.12, 0.66, gap) * 1.6;',
                 '  float prof = smoothstep(ISCO, ISCO + 0.55, r) * (1.0 - smoothstep(DOUT * 0.55, DOUT, r));',
@@ -1754,10 +1754,10 @@
                 '  float om = sqrt(0.5 / (r*r*r));',
                 '  float spinAngle = phi + om * t * 9.0;',
                 '  float n1 = fbm2(vec2(r * 2.2, spinAngle * 1.1));',
-                '  float n2 = noise2(vec2(r * 8.0, spinAngle * 3.2 - t * 0.22));',
+                '  float n2 = noise2(vec2(r * 4.6, spinAngle * 2.5 - t * 0.22));',
                 '  float dens = 0.55 + 1.05 * n1 + 0.45 * n2;',
-                '  float fil = 0.5 + 0.5 * sin(r * 15.0 - t * 0.42 + n1 * 8.0);',
-                '  dens *= 0.55 + 0.55 * fil;',
+                '  float fil = 0.5 + 0.5 * sin(r * 6.8 - t * 0.42 + n1 * 6.0);',
+                '  dens *= 0.62 + 0.40 * fil;',
                 '  dens *= 0.60 + 0.55 * smoothstep(0.30, 0.85, n1);',
                 '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.60, DOUT, r));',
                 '  prof *= 0.40 + 0.90 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
@@ -1863,7 +1863,7 @@
 
                 /* 体积累积：给盘补上上下方向的厚度辉光。步长内的发射与消光都乘 dt */
                 '    if (inBand > 0.5) {',
-                '      vec3 mid = 0.5 * (prev + pos);',
+                '      vec3 mid = mix(prev, pos, 0.5 + (hash21(gl_FragCoord.xy) - 0.5) * 0.85);',
                 '      float rr = length(mid.xz);',
                 '      if (rr > ISCO && rr < DOUT) {',
                 '        float hh = thickOf(rr);',
@@ -1945,8 +1945,8 @@
             if (pcv) pcv.classList.add('off');
             stop();
 
-            let quality = 0.40;
-            if (window.matchMedia('(pointer: coarse)').matches) quality = 0.26;
+            let quality = 0.55;
+            if (window.matchMedia('(pointer: coarse)').matches) quality = 0.32;
 
             function resize() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
@@ -2024,8 +2024,8 @@
                 cnt++;
                 if (cnt > 36) {
                     const avg = acc / cnt;
-                    if (avg > 50 && quality > 0.22) {
-                        quality = Math.max(0.22, quality - 0.06);
+                    if (avg > 50 && quality > 0.24) {
+                        quality = Math.max(0.24, quality - 0.06);
                         resize();
                     }
                     acc = 0; cnt = 0;
