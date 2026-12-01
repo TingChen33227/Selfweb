@@ -1710,6 +1710,18 @@
                 '}',
 
                 /* 盘面采样：hp 是光线穿过赤道面的位置，g 是总频移因子 */
+                /* 二层噪声：体积采样专用，比 fbm 便宜一半 */
+                'float fbm2(vec2 p){',
+                '  float v = 0.0, a = 0.6;',
+                '  for(int i=0;i<2;i++){ v += a * noise2(p); p = p*2.03 + 11.7; a *= 0.5; }',
+                '  return v;',
+                '}',
+
+                /* 盘的半厚度：内缘略薄、外缘渐厚（h/r ≈ 0.07~0.13） */
+                'float thickOf(float r){ return 0.065 * r + 0.32; }',
+
+                /* 赤道面上的薄盘采样：负责锐利的细丝、环缝、光子环这些“结构”。
+                   体积那一层只补厚度辉光，结构还是靠这里。 */
                 'vec4 disk(vec3 hp, float t, float g){',
                 '  float r = length(hp.xz);',
                 '  if (r < ISCO || r > DOUT) return vec4(0.0);',
@@ -1730,6 +1742,31 @@
                 '  float temp = 1.15 * boost * (1.0 - 0.42 * (r - ISCO) / (DOUT - ISCO));',
                 '  vec3 col = blackbody(temp) * emission;',
                 '  float alpha = clamp(1.0 - exp(-dens * prof * 0.75), 0.0, 1.0);',
+                '  return vec4(col, alpha);',
+                '}',
+
+                /* 盘内的发射与消光。p 是光线在盘体积里的一点，hf = |y| / H，
+                   气体沿垂直方向按高斯衰减 —— 盘因此有了厚度，而不是一张纸。 */
+                'vec4 diskVol(vec3 p, float t, float g, float hf){',
+                '  float r = length(p.xz);',
+                '  if (r < ISCO || r > DOUT) return vec4(0.0);',
+                '  float phi = atan(p.z, p.x);',
+                '  float om = sqrt(0.5 / (r*r*r));',
+                '  float spinAngle = phi + om * t * 9.0;',
+                '  float n1 = fbm2(vec2(r * 2.2, spinAngle * 1.1));',
+                '  float n2 = noise2(vec2(r * 8.0, spinAngle * 3.2 - t * 0.22));',
+                '  float dens = 0.55 + 1.05 * n1 + 0.45 * n2;',
+                '  float fil = 0.5 + 0.5 * sin(r * 15.0 - t * 0.42 + n1 * 8.0);',
+                '  dens *= 0.55 + 0.55 * fil;',
+                '  dens *= 0.60 + 0.55 * smoothstep(0.30, 0.85, n1);',
+                '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.60, DOUT, r));',
+                '  prof *= 0.40 + 0.90 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
+                '  float vert = exp(-3.2 * hf * hf) + 0.22 * exp(-0.8 * hf * hf);',
+                '  float boost = clamp(g, 0.05, 3.0);',
+                '  float emission = prof * dens * vert * pow(boost, 3.0) * 1.55;',
+                '  float temp = 1.15 * boost * (1.0 - 0.40 * (r - ISCO) / (DOUT - ISCO));',
+                '  vec3 col = blackbody(temp) * emission;',
+                '  float alpha = clamp(dens * prof * vert * 0.55, 0.0, 1.0);',
                 '  return vec4(col, alpha);',
                 '}',
 
@@ -1785,13 +1822,19 @@
                 '  float trans = 1.0;',
                 '  float escaped = 0.0;',
 
-                '  for (int i = 0; i < 190; i++) {',
+                '  for (int i = 0; i < 240; i++) {',
                 '    float r = length(pos);',
                 '    if (r < RS * 1.02) { trans = 0.0; break; }',
                 '    if (r > dist * 1.06 && dot(pos, vel) > 0.0) { escaped = 1.0; break; }',
 
                 '    vec3 prev = pos;',
-                '    float dt = clamp(0.05 * r, 0.012, 1.1);',
+                '    float R0 = length(prev);',
+                '    float H = thickOf(R0);',
+                /* 接近盘体积时把步长压细，才能沿路径累积出厚度 */
+                '    float inBand = step(ISCO - 1.0, R0) * step(R0, DOUT + 1.2) * step(abs(prev.y), H * 2.8);',
+                '    float dt = clamp(0.05 * R0, 0.012, 1.1);',
+                '    if (inBand > 0.5) dt = min(dt, max(0.090, H * 0.34));',
+
                 '    vec3 k1v = accel(pos, h2);',
                 '    vec3 k1x = vel;',
                 '    vec3 k2v = accel(pos + k1x * (dt * 0.5), h2);',
@@ -1803,20 +1846,38 @@
                 '    pos += dt * (k1x + 2.0 * k2x + 2.0 * k3x + k4x) * 0.1666667;',
                 '    vel += dt * (k1v + 2.0 * k2v + 2.0 * k3v + k4v) * 0.1666667;',
 
-                /* 赤道面符号交叉：插值出精确交点，避免薄盘采样的阶梯伪影 */
                 '    if (prev.y * pos.y <= 0.0) {',
                 '      float f = prev.y / (prev.y - pos.y + 0.000001);',
                 '      vec3 hitp = mix(prev, pos, f);',
-                '      float rr = length(hitp.xz);',
-                '      if (rr > ISCO && rr < DOUT) {',
-                '        float om = sqrt(0.5 / (rr * rr * rr));',
+                '      float hrr = length(hitp.xz);',
+                '      if (hrr > ISCO && hrr < DOUT) {',
+                '        float om = sqrt(0.5 / (hrr * hrr * hrr));',
                 '        float Lz = cross(hitp, vel).y;',
-                '        float g = sqrt(max(0.02, 1.0 - 1.5 / rr)) / (1.0 - om * Lz);',
+                '        float g = sqrt(max(0.02, 1.0 - 1.5 / hrr)) / (1.0 - om * Lz);',
                 '        g = clamp(g, 0.05, 3.0);',
                 '        vec4 ds = disk(hitp, uTime, g);',
                 '        col += trans * ds.rgb * ds.a;',
                 '        trans *= (1.0 - ds.a);',
-                '        if (trans < 0.02) break;',
+                '      }',
+                '    }',
+
+                /* 体积累积：给盘补上上下方向的厚度辉光。步长内的发射与消光都乘 dt */
+                '    if (inBand > 0.5) {',
+                '      vec3 mid = 0.5 * (prev + pos);',
+                '      float rr = length(mid.xz);',
+                '      if (rr > ISCO && rr < DOUT) {',
+                '        float hh = thickOf(rr);',
+                '        float hf = abs(mid.y) / hh;',
+                '        if (hf < 2.8) {',
+                '          float omm = sqrt(0.5 / (rr * rr * rr));',
+                '          float Lz2 = cross(mid, vel).y;',
+                '          float gg = sqrt(max(0.02, 1.0 - 1.5 / rr)) / (1.0 - omm * Lz2);',
+                '          gg = clamp(gg, 0.05, 3.0);',
+                '          vec4 dv = diskVol(mid, uTime, gg, min(hf, 1.8));',
+                '          col += trans * dv.rgb * dv.a * dt * 0.48;',
+                '          trans *= (1.0 - min(0.55, dv.a * dt * 0.85));',
+                '          if (trans < 0.02) break;',
+                '        }',
                 '      }',
                 '    }',
                 '  }',
@@ -1884,8 +1945,8 @@
             if (pcv) pcv.classList.add('off');
             stop();
 
-            let quality = 0.46;
-            if (window.matchMedia('(pointer: coarse)').matches) quality = 0.30;
+            let quality = 0.40;
+            if (window.matchMedia('(pointer: coarse)').matches) quality = 0.26;
 
             function resize() {
                 const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
@@ -1940,7 +2001,7 @@
                 const ks = k * k * (3.0 - 2.0 * k);
                 const dist = 50.0 - 32.0 * ks;
                 const azim = ph;
-                const elev = 0.11 + 0.045 * Math.sin(ph + 0.6);
+                const elev = 0.175 + 0.045 * Math.sin(ph + 0.6);
 
                 mx += (tmx - mx) * 0.06;
                 my += (tmy - my) * 0.06;
@@ -1963,8 +2024,8 @@
                 cnt++;
                 if (cnt > 36) {
                     const avg = acc / cnt;
-                    if (avg > 50 && quality > 0.26) {
-                        quality = Math.max(0.26, quality - 0.06);
+                    if (avg > 50 && quality > 0.22) {
+                        quality = Math.max(0.22, quality - 0.06);
                         resize();
                     }
                     acc = 0; cnt = 0;
