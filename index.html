@@ -108,6 +108,58 @@
 
         .main-content { position: relative; z-index: 1; padding-top: var(--nav-h); }
 
+        /* ============================================================
+           应用式切换：首页是独立一屏，内容页不是它的向下延伸，
+           而是点入口按钮后整屏切过去的“应用界面”
+           ============================================================ */
+        body.home-mode { overflow: hidden; }
+        body.home-mode #main > section:not(.hero) { display: none; }
+        body.view-mode .hero { display: none; }
+        body.view-mode #main > section:not(.is-active) { display: none; }
+        body.view-mode .main-content {
+            position: fixed; inset: 0; z-index: 40;
+            overflow-y: auto; overflow-x: hidden;
+            background: #050506;
+            padding-top: var(--nav-h);
+            scrollbar-width: thin;
+            animation: viewIn 0.45s ease both;
+        }
+        @keyframes viewIn { from { opacity: 0; } to { opacity: 1; } }
+        body.view-mode .hero-scrim, body.view-mode .drag-hint { display: none; }
+
+        /* 首页底部的入口按钮组 */
+        .enter-dock {
+            position: relative; z-index: 2; margin-top: 30px;
+            display: flex; gap: 10px; flex-wrap: wrap;
+        }
+        body.view-mode .enter-dock { display: none; }
+        .enter-btn {
+            position: relative; background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.14); color: rgba(255,255,255,0.72);
+            font-family: var(--font); font-size: 0.66rem; letter-spacing: 0.2em;
+            padding: 10px 18px; border-radius: 2px; cursor: pointer;
+            transition: all 0.35s cubic-bezier(0.22,0.61,0.36,1);
+            backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+        }
+        .enter-btn span { color: rgba(255,255,255,0.28); margin-right: 8px; font-size: 0.56rem; }
+        .enter-btn:hover {
+            color: #fff; border-color: rgba(255,235,205,0.55);
+            background: rgba(255,235,205,0.07);
+            box-shadow: 0 0 30px rgba(255,214,160,0.10);
+            transform: translateY(-2px);
+        }
+
+        /* 内容页左上角的返回 */
+        .view-back {
+            position: fixed; left: 6vw; top: calc(var(--nav-h) + 14px); z-index: 60;
+            display: none; background: none; border: none; padding: 6px 0;
+            color: rgba(255,255,255,0.5); font-family: var(--font);
+            font-size: 0.64rem; letter-spacing: 0.2em; cursor: pointer;
+            transition: color 0.3s;
+        }
+        .view-back:hover { color: #fff; }
+        body.view-mode .view-back { display: block; }
+
         .hero {
             min-height: 100vh;
             min-height: calc(100svh - var(--nav-h));
@@ -590,6 +642,13 @@
 
         @media (max-width: 860px) {
             #bhCanvas, #bhAccum, #bhBloom { inset: 0 0 auto 0; height: 56vh; }
+            .enter-dock {
+                position: static; left: auto; right: auto; bottom: auto;
+                justify-content: center; margin-top: 22px; gap: 8px;
+            }
+            .enter-btn { padding: 9px 13px; font-size: 0.58rem; letter-spacing: 0.16em; }
+            .enter-btn span { margin-right: 5px; }
+            .drag-hint { right: 6vw; bottom: 3vh; }
             .hero {
                 align-items: center; text-align: center;
                 padding-left: 20px; padding-right: 20px;
@@ -809,6 +868,8 @@
         </ul>
     </nav>
 
+    <button class="view-back" id="viewBack" type="button">← 返回首页</button>
+
     <div class="main-content">
         <main id="main">
         <section class="hero">
@@ -832,8 +893,14 @@
                 </div>
             </div>
 
-            <a class="scroll-indicator" href="#about" aria-label="向下滚动，前往关于"><span>向下滚动</span><div class="line"></div></a>
-            <div class="drag-hint" aria-hidden="true">拖动画面 · 可转动视角</div>
+            <div class="enter-dock" aria-label="进入内容页">
+                <button type="button" class="enter-btn" data-view="about"><span>01</span>关于</button>
+                <button type="button" class="enter-btn" data-view="skills"><span>02</span>技能</button>
+                <button type="button" class="enter-btn" data-view="resume"><span>03</span>经历</button>
+                <button type="button" class="enter-btn" data-view="projects"><span>04</span>项目</button>
+                <button type="button" class="enter-btn" data-view="contact"><span>05</span>联系</button>
+            </div>
+            <div class="drag-hint" aria-hidden="true">拖动转动视角 · 滚轮缩放距离</div>
         </section>
 
         <section id="about" class="section">
@@ -1401,20 +1468,70 @@
         if (reduceMotion) render();
         else start();
 
-        /* ============ 2. 导航与滚动 ============ */
+        /* ============ 2. 导航与视图切换 ============ */
         const navLinks = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
         const navbar = document.querySelector('.navbar');
+        const mainContent = document.querySelector('.main-content');
+        const viewBack = document.getElementById('viewBack');
+        const VIEWS = ['about', 'skills', 'resume', 'projects', 'contact'];
+
+        document.body.classList.add('home-mode');
+
+        function openView(id) {
+            const sec = document.getElementById(id);
+            if (!sec) return;
+            VIEWS.forEach(function (v) {
+                const s = document.getElementById(v);
+                if (s) s.classList.toggle('is-active', v === id);
+            });
+            document.body.classList.remove('home-mode');
+            document.body.classList.add('view-mode');
+            if (mainContent) mainContent.scrollTop = 0;
+            sec.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+            if (window.__bhSetPause) window.__bhSetPause(true);
+            navLinks.forEach(function (a) { a.classList.toggle('active', a.getAttribute('href') === '#' + id); });
+            try { history.replaceState(null, '', '#' + id); } catch (e) {}
+        }
+
+        function closeView() {
+            VIEWS.forEach(function (v) {
+                const s = document.getElementById(v);
+                if (s) s.classList.remove('is-active');
+            });
+            document.body.classList.add('home-mode');
+            document.body.classList.remove('view-mode');
+            navLinks.forEach(function (a) { a.classList.remove('active'); });
+            if (window.__bhSetPause) window.__bhSetPause(false);
+            try { history.replaceState(null, '', '#top'); } catch (e) {}
+        }
 
         document.querySelectorAll('a[href^="#"]').forEach(function (a) {
             a.addEventListener('click', function (e) {
                 const href = a.getAttribute('href');
-                if (href === '#') return;
+                if (href === '#' || href === '#top') { e.preventDefault(); closeView(); return; }
+                if (VIEWS.indexOf(href.slice(1)) !== -1) { e.preventDefault(); openView(href.slice(1)); return; }
                 const target = document.querySelector(href);
                 if (!target) return;
                 e.preventDefault();
                 target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
             });
         });
+
+        document.querySelectorAll('.enter-btn').forEach(function (b) {
+            b.addEventListener('click', function () { openView(b.getAttribute('data-view')); });
+        });
+
+        if (viewBack) viewBack.addEventListener('click', closeView);
+
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && document.body.classList.contains('view-mode')) closeView();
+        });
+
+        /* 深链：#about 之类的地址打开时直接进入对应页 */
+        if (VIEWS.indexOf((location.hash || '').replace('#', '')) !== -1) {
+            openView(location.hash.replace('#', ''));
+        }
+
 
         let scrollTicking = false;
         let lastScrollY = window.scrollY;
@@ -1443,6 +1560,16 @@
             scrollTicking = true;
             requestAnimationFrame(onScrollFrame);
         }, { passive: true });
+
+        /* 内容页在 .main-content 里滚动，进度条跟着它走 */
+        if (mainContent) {
+            mainContent.addEventListener('scroll', function () {
+                const max = mainContent.scrollHeight - mainContent.clientHeight;
+                if (progressEl) {
+                    progressEl.style.transform = 'scaleX(' + (max > 0 ? Math.min(mainContent.scrollTop / max, 1) : 0) + ')';
+                }
+            }, { passive: true });
+        }
 
         onScrollFrame();
 
@@ -2054,6 +2181,26 @@
             let t0 = performance.now();
             const LOOP = 40.0;             // 锁定距离后，一圈绕行 40 秒
             let rafId = null;
+
+            /* 滚轮调节的距离：推进结束后相机就锁在这个值上 */
+            let userDist = 28.0, zoomCur = 52.0;
+            window.addEventListener('wheel', function (e) {
+                if (document.body.classList.contains('view-mode')) return;
+                const tn = e.target;
+                if (tn && tn.closest && tn.closest('#drawer, #gate, input, textarea, select')) return;
+                if (e.ctrlKey) return;      // 触控板双指缩放交给浏览器
+                e.preventDefault();
+                userDist = Math.max(18.0, Math.min(78.0, userDist + e.deltaY * 0.03));
+            }, { passive: false });
+
+            /* 切到内容页时暂停渲染，省电 */
+            let paused = false;
+            window.__bhSetPause = function (v) {
+                paused = !!v;
+                if (!paused && !rafId && !manualPause) frame();
+            };
+            window.__bhZoomInfo = function () { return { user: userDist, cur: zoomCur }; };
+            window.__bhWheel = function (dy) { userDist = Math.max(18.0, Math.min(78.0, userDist + dy * 0.03)); };
             let lastDraw = 0;
             let acc = 0, cnt = 0, lastT = performance.now();
 
@@ -2066,7 +2213,7 @@
             }
 
             function frame(ts) {
-                if (manualPause) { rafId = null; return; }
+                if (manualPause || paused) { rafId = null; return; }
                 rafId = requestAnimationFrame(frame);
 
                 if (ts && ts - lastDraw < 33) return;   // 30fps 上限
@@ -2076,10 +2223,11 @@
                 const el = frozen !== null ? frozen : (nowT - t0) / 1000;
 
                 /* 先推进到既定距离，之后距离锁死，只剩视角绕行 —— 不会再忽远忽近 */
-                const PUSH = 7.0, D_FROM = 52.0, D_HOLD = 28.0;
+                const PUSH = 7.0, D_FROM = 52.0;
                 const kp = Math.min(1.0, el / PUSH);
                 const ks = kp * kp * (3.0 - 2.0 * kp);
-                const dist = D_FROM + (D_HOLD - D_FROM) * ks;
+                zoomCur += (userDist - zoomCur) * 0.10;
+                const dist = D_FROM + (zoomCur - D_FROM) * ks;
                 const ph = (el / LOOP) * Math.PI * 2.0;
                 const azim = ph + dragAz;
                 const elev = Math.min(1.15, Math.max(0.02, 0.175 + dragEl));
@@ -2303,8 +2451,13 @@
 
             var body = root.querySelector('body');
             if (body) {
-                body.className = body.className.replace(/\b(dev|guest)\b/g, '').replace(/\s+/g, ' ').trim();
+                body.className = body.className
+                    .replace(/\b(dev|guest|view-mode)\b/g, '')
+                    .replace(/\bhome-mode\b/g, '')
+                    .replace(/\s+/g, ' ').trim();
             }
+            /* 导出后一定是“首页 + 门锁”的初始状态 */
+            root.querySelectorAll('#main > section').forEach(function (s) { s.classList.remove('is-active'); });
 
             var g = root.querySelector('#gate');
             if (g) { g.classList.remove('hide'); g.setAttribute('aria-hidden', 'false'); }
