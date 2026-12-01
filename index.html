@@ -2032,8 +2032,15 @@
                 '          vec3 a2 = mix(prev, pos, clamp(f + 0.30, 0.0, 1.0));',
                 '          vec4 d1 = disk(a1, uTime, g);',
                 '          vec4 d2 = disk(a2, uTime, g);',
-                '          ds = vec4(ds.rgb * 0.5 + (d1.rgb + d2.rgb) * 0.25,',
-                '                    max(ds.a, max(d1.a, d2.a)));',
+                /* 环上细像比一个像素还窄，只按直线补点会在圆的切向上留下虚线。
+                   再绕圆周各偏 ±0.02 rad 采两次，把切线方向的缺口接上 */
+                '          float dA = 0.020;',
+                '          vec3 r1 = vec3(hitp.x * cos(dA) - hitp.z * sin(dA), hitp.y, hitp.x * sin(dA) + hitp.z * cos(dA));',
+                '          vec3 r2 = vec3(hitp.x * cos(dA) + hitp.z * sin(dA), hitp.y, -hitp.x * sin(dA) + hitp.z * cos(dA));',
+                '          vec4 d3 = disk(r1, uTime, g);',
+                '          vec4 d4 = disk(r2, uTime, g);',
+                '          ds = vec4(ds.rgb * 0.40 + (d1.rgb + d2.rgb) * 0.15 + (d3.rgb + d4.rgb) * 0.15,',
+                '                    max(ds.a, max(max(d1.a, d2.a), max(d3.a, d4.a))));',
                 '        }',
                 '        col += trans * ds.rgb * ds.a;',
                 '        trans *= (1.0 - ds.a);',
@@ -2064,6 +2071,11 @@
                 '  if (escaped > 0.5 && bimp > 2.62) {',
                 '    col += trans * sky(normalize(vel));',
                 '  }',
+                /* 光子环：临界撞击参数附近绕行多圈的盘光，逐像素采样时细到不足一格，
+                   会断成一串亮点。这里按撞击参数补一条解析细环，把它接成连续的一条 */
+                '  float bR = (bimp - 2.598) / 0.070;',
+                '  float pRing = exp(-bR * bR * 2.4) * 0.42;',
+                '  col += pRing * vec3(1.00, 0.93, 0.82);',
 
                 '  col = 1.0 - exp(-col * 1.15);',
                 '  col = pow(max(col, 0.0), vec3(0.95));',
