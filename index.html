@@ -520,16 +520,34 @@
             position: fixed; inset: 0; width: 100%; height: 100%;
             z-index: 0; display: block; pointer-events: none;
             background: #050506;
+            visibility: hidden;            /* 只作为渲染源，实际呈现的是下面的累积层 */
+        }
+        /* 时间累积层：把连续几帧叠在一起，屏幕采样不足的极细结构（光子环）
+           会自然连成一条，同时带上一点电影式的运动模糊 */
+        #bhAccum {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: 0; display: block; pointer-events: none;
+            background: #050506;
         }
         #bhBloom {
             position: fixed; inset: 0; width: 100%; height: 100%;
             z-index: 0; display: block; pointer-events: none;
-            mix-blend-mode: screen; opacity: 0.55;
-            filter: blur(11px) brightness(1.02) saturate(1.08);
+            mix-blend-mode: screen; opacity: 0.70;
+            filter: blur(13px) brightness(1.02) saturate(1.08);
         }
         /* 黑洞不接管时（着色器失败）退回原星空 */
-        #bhCanvas.off, #bhBloom.off { display: none; }
+        #bhCanvas.off, #bhAccum.off, #bhBloom.off { display: none; }
         #particlesCanvas.off { display: none; }
+
+        /* 拖动视角时的光标与选中态 */
+        body.bh-drag, body.bh-drag * { cursor: grabbing !important; }
+        body.bh-drag .hero-text, body.bh-drag .hero-meta { user-select: none; }
+        .drag-hint {
+            position: absolute !important; right: 3.4vw; bottom: 14vh; z-index: 2;
+            font-size: 0.58rem; letter-spacing: 0.22em; color: rgba(255,255,255,0.34);
+            pointer-events: none; animation: hintOut 1.4s ease 7s forwards;
+        }
+        @keyframes hintOut { to { opacity: 0; } }
 
         /* 首屏左侧的暗场：让标题压得住画面 */
         .hero-scrim {
@@ -571,7 +589,7 @@
         .hero .cosmic-clock { color: #e6e2dc; }
 
         @media (max-width: 860px) {
-            #bhCanvas, #bhBloom { inset: 0 0 auto 0; height: 56vh; }
+            #bhCanvas, #bhAccum, #bhBloom { inset: 0 0 auto 0; height: 56vh; }
             .hero {
                 align-items: center; text-align: center;
                 padding-left: 20px; padding-right: 20px;
@@ -766,6 +784,7 @@
 
     <!-- 首屏卡冈图雅：逐像素史瓦西测地线积分，循环播放 -->
     <canvas id="bhCanvas" aria-hidden="true"></canvas>
+    <canvas id="bhAccum" aria-hidden="true"></canvas>
     <canvas id="bhBloom" aria-hidden="true"></canvas>
 
     <!-- 开机遮罩：约 0.7 秒后自动淡出，可把 script 里的 720 改小或去掉 -->
@@ -814,6 +833,7 @@
             </div>
 
             <a class="scroll-indicator" href="#about" aria-label="向下滚动，前往关于"><span>向下滚动</span><div class="line"></div></a>
+            <div class="drag-hint" aria-hidden="true">拖动画面 · 可转动视角</div>
         </section>
 
         <section id="about" class="section">
@@ -1644,12 +1664,15 @@
            拱、近侧盘遮挡阴影——全部由积分自然长出来，不做贴图。 */
         (function () {
             const cv = document.getElementById('bhCanvas');
+            const ac = document.getElementById('bhAccum');
             const bl = document.getElementById('bhBloom');
+
             if (!cv || !bl) return;
 
             /* 低配机器 / 调试：?bh=off 直接关掉重渲染，退回原星空 */
             if (new URLSearchParams(location.search).get('bh') === 'off') {
                 cv.classList.add('off');
+                if (ac) ac.classList.add('off');
                 bl.classList.add('off');
                 return;
             }
@@ -1659,6 +1682,7 @@
 
             if (!gl) {           // 没有 WebGL 就退回原来的星空粒子层
                 cv.classList.add('off');
+                if (ac) ac.classList.add('off');
                 bl.classList.add('off');
                 return;
             }
@@ -1822,7 +1846,7 @@
                 '  float trans = 1.0;',
                 '  float escaped = 0.0;',
 
-                '  for (int i = 0; i < 240; i++) {',
+                '  for (int i = 0; i < 360; i++) {',
                 '    float r = length(pos);',
                 '    if (r < RS * 1.02) { trans = 0.0; break; }',
                 '    if (r > dist * 1.06 && dot(pos, vel) > 0.0) { escaped = 1.0; break; }',
@@ -1833,6 +1857,9 @@
                 /* 接近盘体积时把步长压细，才能沿路径累积出厚度 */
                 '    float inBand = step(ISCO - 1.0, R0) * step(R0, DOUT + 1.2) * step(abs(prev.y), H * 2.8);',
                 '    float dt = clamp(0.05 * R0, 0.012, 1.1);',
+                /* 阴影与光子环附近曲率最大，步长不压细就会漏掉盘面交叉，环上出现缺口 */
+                '    if (R0 < 8.0) dt = min(dt, 0.17);',
+                '    if (R0 < 4.0) dt = min(dt, 0.085);',
                 '    if (inBand > 0.5) dt = min(dt, max(0.090, H * 0.34));',
 
                 '    vec3 k1v = accel(pos, h2);',
@@ -1856,6 +1883,16 @@
                 '        float g = sqrt(max(0.02, 1.0 - 1.5 / hrr)) / (1.0 - om * Lz);',
                 '        g = clamp(g, 0.05, 3.0);',
                 '        vec4 ds = disk(hitp, uTime, g);',
+                /* 光子环附近盘面被透镜拉伸得极细，单点采样会断成一串点。
+                   在交叉点前后各补一次采样取平均，把这些细环接成连续的一条。 */
+                '        if (hrr < 4.6) {',
+                '          vec3 a1 = mix(prev, pos, clamp(f - 0.30, 0.0, 1.0));',
+                '          vec3 a2 = mix(prev, pos, clamp(f + 0.30, 0.0, 1.0));',
+                '          vec4 d1 = disk(a1, uTime, g);',
+                '          vec4 d2 = disk(a2, uTime, g);',
+                '          ds = vec4(ds.rgb * 0.5 + (d1.rgb + d2.rgb) * 0.25,',
+                '                    max(ds.a, max(d1.a, d2.a)));',
+                '        }',
                 '        col += trans * ds.rgb * ds.a;',
                 '        trans *= (1.0 - ds.a);',
                 '      }',
@@ -1863,7 +1900,7 @@
 
                 /* 体积累积：给盘补上上下方向的厚度辉光。步长内的发射与消光都乘 dt */
                 '    if (inBand > 0.5) {',
-                '      vec3 mid = mix(prev, pos, 0.5 + (hash21(gl_FragCoord.xy) - 0.5) * 0.85);',
+                '      vec3 mid = mix(prev, pos, 0.5 + (hash21(gl_FragCoord.xy) - 0.5) * 0.38);',
                 '      float rr = length(mid.xz);',
                 '      if (rr > ISCO && rr < DOUT) {',
                 '        float hh = thickOf(rr);',
@@ -1938,6 +1975,7 @@
             const uShift = gl.getUniformLocation(prog, 'uShift');
 
             const bctx = bl.getContext('2d');
+            const actx = ac ? ac.getContext('2d') : null;
 
             /* 接管首屏：停掉粒子层，省一半开销 */
             window.__bhActive = true;
@@ -1959,6 +1997,12 @@
                 const bw = Math.max(1, Math.floor(w / 4));
                 const bhH = Math.max(1, Math.floor(h / 4));
                 if (bl.width !== bw || bl.height !== bhH) { bl.width = bw; bl.height = bhH; }
+                /* 累积层跑显示分辨率：细结构靠“叠帧”补出来，不靠像素数量 */
+                if (ac) {
+                    const aw = Math.max(4, Math.floor(cv.clientWidth * dpr));
+                    const ah = Math.max(4, Math.floor(cv.clientHeight * dpr));
+                    if (ac.width !== aw || ac.height !== ah) { ac.width = aw; ac.height = ah; }
+                }
                 return { w: w, h: h };
             }
 
@@ -1967,6 +2011,42 @@
                 tmx = (e.clientX / window.innerWidth) * 2 - 1;
                 tmy = (e.clientY / window.innerHeight) * 2 - 1;
             }, { passive: true });
+
+            /* 鼠标拖动 = 自由绕行视角。叠加在自动轨道上，松手后保持偏移。 */
+            let dragAz = 0, dragEl = 0;
+            let dragging = false, dragX = 0, dragY = 0, dragMoved = false;
+            const INTERACTIVE = 'a,button,input,textarea,select,.drawer,.gate-card,#gate,#drawer';
+
+            function dragStart(e) {
+                if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
+                if (e.clientY > (window.innerHeight || 800) * 0.96) return;
+                const t = e.target;
+                if (t && t.closest && t.closest(INTERACTIVE)) return;
+                dragging = true; dragMoved = false;
+                dragX = e.clientX; dragY = e.clientY;
+            }
+            function dragMove(e) {
+                if (!dragging) return;
+                const dx = e.clientX - dragX, dy = e.clientY - dragY;
+                if (!dragMoved && Math.abs(dx) + Math.abs(dy) < 4) return;
+                dragMoved = true;
+                dragAz -= dx * 0.0042;
+                dragEl += dy * 0.0032;
+                dragEl = Math.max(-0.16, Math.min(0.96, dragEl));
+                dragX = e.clientX; dragY = e.clientY;
+                document.body.classList.add('bh-drag');
+                if (e.cancelable) e.preventDefault();
+            }
+            function dragEnd() {
+                if (!dragging) return;
+                dragging = false;
+                document.body.classList.remove('bh-drag');
+            }
+            window.addEventListener('pointerdown', dragStart, { passive: true });
+            window.addEventListener('pointermove', dragMove, { passive: false });
+            window.addEventListener('pointerup', dragEnd);
+            window.addEventListener('pointercancel', dragEnd);
+            window.addEventListener('blur', dragEnd);
 
             const params = new URLSearchParams(location.search);
             const frozen = params.has('t') ? parseFloat(params.get('t')) : null;
@@ -1981,8 +2061,8 @@
                 const vh = window.innerHeight || 800;
                 const f = Math.min(1, Math.max(0, (window.scrollY || 0) / (vh * 0.82)));
                 const op = 1 - 0.76 * f;
-                cv.style.opacity = op.toFixed(3);
-                bl.style.opacity = (0.55 * op).toFixed(3);
+                if (ac) ac.style.opacity = op.toFixed(3);
+                bl.style.opacity = (0.70 * op).toFixed(3);
             }
 
             function frame(ts) {
@@ -1995,13 +2075,11 @@
                 const nowT = performance.now();
                 const el = frozen !== null ? frozen : (nowT - t0) / 1000;
 
-                /* 相机走闭合轨道：距离余弦呼吸（两端速度为 0），每周期绕轴整一圈 */
+                /* 相机走闭合轨道：距离正弦呼吸，全程恒速推进/后退，不会在最近点“停住” */
                 const ph = (el / LOOP) * Math.PI * 2.0;
-                const k = 0.5 - 0.5 * Math.cos(ph);
-                const ks = k * k * (3.0 - 2.0 * k);
-                const dist = 50.0 - 32.0 * ks;
-                const azim = ph;
-                const elev = 0.175 + 0.045 * Math.sin(ph + 0.6);
+                const dist = 34.0 + 12.0 * Math.cos(ph);
+                const azim = ph + dragAz;
+                const elev = Math.min(1.15, Math.max(0.02, 0.175 + 0.045 * Math.sin(ph + 0.6) + dragEl));
 
                 mx += (tmx - mx) * 0.06;
                 my += (tmy - my) * 0.06;
@@ -2016,7 +2094,20 @@
                 gl.uniform1f(uShift, window.innerWidth <= 860 ? 0.0 : -0.24);
                 gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-                try { bctx.drawImage(cv, 0, 0, bl.width, bl.height); } catch (err) {}
+                /* 时间累积：先把上一帧压淡一点，再叠上新帧 —— 约 7 帧的等效曝光。
+                   极细的光子环会因此连成实线，运动时也带上电影感的拖影。 */
+                if (actx) {
+                    actx.globalAlpha = 0.02;
+                    actx.fillStyle = '#050506';
+                    actx.fillRect(0, 0, ac.width, ac.height);
+                    actx.globalAlpha = 0.13;
+                    actx.drawImage(cv, 0, 0, ac.width, ac.height);
+                    actx.globalAlpha = 1;
+                }
+
+                try {
+                    bctx.drawImage(ac || cv, 0, 0, bl.width, bl.height);
+                } catch (err) {}
 
                 /* 帧率自适应：跑不动就降分辨率 */
                 acc += nowT - lastT;
