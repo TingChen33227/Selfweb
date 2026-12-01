@@ -511,6 +511,244 @@
             .calm-toggle { right: 14px; bottom: 14px; width: 34px; height: 34px; }
             .cursor-ring, .cursor-dot { display: none; }
         }
+
+        /* ============================================================
+           首屏层：史瓦西测地线实时渲染的卡冈图雅（常驻循环）
+           #bhCanvas 是最底层画面，#bhBloom 是它的辉光
+           ============================================================ */
+        #bhCanvas {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: 0; display: block; pointer-events: none;
+            background: #050506;
+        }
+        #bhBloom {
+            position: fixed; inset: 0; width: 100%; height: 100%;
+            z-index: 0; display: block; pointer-events: none;
+            mix-blend-mode: screen; opacity: 0.55;
+            filter: blur(11px) brightness(1.02) saturate(1.08);
+        }
+        /* 黑洞不接管时（着色器失败）退回原星空 */
+        #bhCanvas.off, #bhBloom.off { display: none; }
+        #particlesCanvas.off { display: none; }
+
+        /* 首屏左侧的暗场：让标题压得住画面 */
+        .hero-scrim {
+            position: absolute; inset: 0; z-index: 0; pointer-events: none;
+            background: linear-gradient(90deg,
+                rgba(4,4,5,0.92) 0%, rgba(4,4,5,0.78) 28%,
+                rgba(4,4,5,0.42) 44%, rgba(4,4,5,0.10) 60%,
+                rgba(4,4,5,0) 74%);
+        }
+        .hero > *:not(.hero-scrim) { position: relative; z-index: 1; }
+        .hero > .scroll-indicator { position: absolute; z-index: 2; }
+
+
+        /* 首屏改为左对齐的片头字幕位，右侧留给黑洞 */
+        .hero {
+            align-items: flex-start;
+            text-align: left;
+            padding-left: clamp(26px, 7vw, 132px);
+            padding-right: clamp(26px, 7vw, 132px);
+        }
+        .hero .glitch { font-size: clamp(1.9rem, 4.6vw, 4.1rem); letter-spacing: 0.16em; }
+        .hero .subtitle { letter-spacing: 0.34em; margin-top: 22px; }
+        .hero .scroll-indicator { left: clamp(26px, 7vw, 132px); bottom: 34px; align-items: flex-start; }
+        .hero .scroll-indicator span { letter-spacing: 0.28em; }
+        .hero .subtitle { letter-spacing: 0.22em; font-size: 0.82rem; }
+
+        /* 片头字幕位：细字重、宽字距，去掉故障噪点，压得住画面又不抢戏 */
+        .hero .glitch {
+            font-weight: 300;
+            letter-spacing: 0.22em;
+            color: #f6f3ef;
+            text-shadow: 0 0 60px rgba(255, 224, 186, 0.22);
+            animation: none;
+        }
+        .hero .glitch::before, .hero .glitch::after { display: none; }
+        .hero .subtitle { color: rgba(255, 255, 255, 0.44); text-shadow: 0 0 24px rgba(0, 0, 0, 0.6); }
+        .hero .cosmic-clock { align-items: flex-start; }
+        .hero .clock-row { justify-content: flex-start; }
+        .hero .cosmic-clock { color: #e6e2dc; }
+
+        @media (max-width: 860px) {
+            #bhCanvas, #bhBloom { inset: 0 0 auto 0; height: 56vh; }
+            .hero {
+                align-items: center; text-align: center;
+                padding-left: 20px; padding-right: 20px;
+                justify-content: flex-end; padding-bottom: 9vh;
+            }
+            .hero .glitch { font-size: min(2.1rem, 9vw); letter-spacing: min(4px, 1.1vw); }
+            .hero .cosmic-clock { align-items: center; }
+            .hero .clock-row { justify-content: center; }
+            .hero .scroll-indicator { display: none; }
+            .hero-scrim {
+                background: linear-gradient(0deg,
+                    rgba(4,4,5,0.96) 0%, rgba(4,4,5,0.72) 22%,
+                    rgba(4,4,5,0.18) 42%, rgba(4,4,5,0) 58%);
+            }
+        }
+        @media (max-width: 520px) {
+            .navbar .nav-links { gap: 8px; }
+            .navbar .nav-links a { font-size: 0.68rem; letter-spacing: 0; }
+        }
+
+        /* ============================================================
+           身份门 · 内容编辑器
+           ============================================================ */
+        #gate {
+            position: fixed; inset: 0; z-index: 900;
+            display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(ellipse at 50% 42%,
+                rgba(12,11,13,0.80) 0%, rgba(4,4,5,0.96) 58%, #030304 100%);
+            -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+            transition: opacity 0.75s ease; padding: 24px;
+        }
+        #gate.hide { opacity: 0; pointer-events: none; visibility: hidden; }
+        .gate-inner { width: min(94vw, 700px); text-align: center; }
+        .gate-mark { font-size: 0.58rem; letter-spacing: 0.62em; color: rgba(255,255,255,0.3); }
+        .gate-title {
+            margin-top: 20px; font-size: clamp(1.5rem, 4.6vw, 2.5rem); font-weight: 200;
+            letter-spacing: 0.26em; color: #f6f3ef; font-family: var(--font);
+            text-shadow: 0 0 50px rgba(255,224,186,0.22);
+        }
+        .gate-sub { margin-top: 16px; font-size: 0.62rem; letter-spacing: 0.42em; color: rgba(255,255,255,0.28); }
+        .gate-choices { margin-top: 50px; display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+        .gate-card {
+            width: min(88vw, 272px); padding: 24px 20px; text-align: left; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.11); border-radius: 2px;
+            background: rgba(255,255,255,0.022); color: inherit; font: inherit;
+            transition: background 0.35s, border-color 0.35s, transform 0.35s;
+        }
+        .gate-card:hover, .gate-card:focus-visible {
+            background: rgba(255,255,255,0.06);
+            border-color: rgba(255,214,168,0.42);
+            transform: translateY(-2px); outline: none;
+        }
+        .gate-card h3 { font-size: 0.86rem; font-weight: 400; letter-spacing: 0.32em; color: #fff; }
+        .gate-card p {
+            margin-top: 12px; font-size: 0.7rem; line-height: 1.95;
+            color: rgba(255,255,255,0.4); letter-spacing: 0.04em;
+        }
+        .gate-pass { margin-top: 28px; display: none; }
+        .gate-pass.on { display: block; }
+        .gate-pass input {
+            width: min(320px, 74vw); padding: 13px 14px; text-align: center;
+            background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.16);
+            color: #fff; font: inherit; font-size: 0.82rem; letter-spacing: 0.28em; outline: none;
+            border-radius: 2px; transition: border-color 0.3s;
+        }
+        .gate-pass input:focus { border-color: rgba(255,214,168,0.55); }
+        .gate-err { margin-top: 14px; font-size: 0.68rem; letter-spacing: 0.16em; color: #ff9c8b;
+                    opacity: 0; transition: opacity 0.3s; height: 1em; }
+        .gate-err.on { opacity: 1; }
+        .gate-skip {
+            margin-top: 36px; display: inline-block; font-size: 0.64rem; letter-spacing: 0.2em;
+            color: rgba(255,255,255,0.26); cursor: pointer; border-bottom: 1px solid transparent;
+            padding-bottom: 3px; transition: color 0.3s, border-color 0.3s;
+        }
+        .gate-skip:hover { color: rgba(255,255,255,0.6); border-color: rgba(255,255,255,0.3); }
+
+        #editBtn {
+            position: fixed; right: 22px; bottom: 80px; z-index: 800; display: none;
+            padding: 10px 18px; border-radius: 999px; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.18); background: rgba(10,10,12,0.62);
+            color: rgba(255,255,255,0.62); font: inherit; font-size: 0.64rem; letter-spacing: 0.26em;
+            -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: all 0.3s;
+        }
+        #editBtn:hover { color: #fff; border-color: rgba(255,214,168,0.5); }
+        body.dev #editBtn { display: block; }
+
+        #drawer {
+            position: fixed; top: 0; right: 0; height: 100%; z-index: 880;
+            width: min(430px, 94vw); display: flex; flex-direction: column;
+            background: rgba(9,9,11,0.94);
+            -webkit-backdrop-filter: blur(22px); backdrop-filter: blur(22px);
+            border-left: 1px solid rgba(255,255,255,0.1);
+            transform: translateX(103%); transition: transform 0.45s cubic-bezier(0.22,0.61,0.36,1);
+        }
+        #drawer.open { transform: none; }
+        .drawer-head {
+            padding: 22px 22px 18px; display: flex; align-items: flex-start; justify-content: space-between;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .drawer-kicker { font-size: 0.56rem; letter-spacing: 0.42em; color: rgba(255,255,255,0.3); }
+        .drawer-title { margin-top: 8px; font-size: 1rem; font-weight: 300; letter-spacing: 0.2em; color: #f4f1ec; }
+        .drawer-x {
+            background: none; border: 1px solid rgba(255,255,255,0.16); border-radius: 999px;
+            color: rgba(255,255,255,0.5); font: inherit; font-size: 0.6rem; letter-spacing: 0.2em;
+            padding: 7px 13px; cursor: pointer; transition: all 0.3s;
+        }
+        .drawer-x:hover { color: #fff; border-color: rgba(255,255,255,0.45); }
+        .drawer-body { flex: 1; overflow-y: auto; padding: 20px 22px 30px; overscroll-behavior: contain; }
+        .drawer-tip {
+            font-size: 0.64rem; line-height: 1.9; color: rgba(255,255,255,0.32);
+            letter-spacing: 0.06em; margin-bottom: 24px; padding-left: 10px;
+            border-left: 1px solid rgba(255,214,168,0.28);
+        }
+        .field { margin-bottom: 18px; }
+        .field label {
+            display: block; font-size: 0.62rem; letter-spacing: 0.18em;
+            color: rgba(255,255,255,0.42); margin-bottom: 7px;
+        }
+        .field textarea, .field input {
+            width: 100%; padding: 9px 11px; border-radius: 2px;
+            background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.12);
+            color: #eee; font: inherit; font-size: 0.8rem; line-height: 1.75; outline: none;
+            resize: vertical; transition: border-color 0.3s;
+        }
+        .field textarea:focus, .field input:focus { border-color: rgba(255,214,168,0.5); }
+        .drawer-foot {
+            padding: 16px 22px 22px; border-top: 1px solid rgba(255,255,255,0.08);
+            display: flex; flex-wrap: wrap; gap: 10px;
+        }
+        .dbtn {
+            flex: 1 1 auto; min-width: 118px; padding: 11px 14px; cursor: pointer;
+            border: 1px solid rgba(255,255,255,0.16); border-radius: 2px;
+            background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.66);
+            font: inherit; font-size: 0.64rem; letter-spacing: 0.2em; transition: all 0.3s;
+        }
+        .dbtn:hover { color: #fff; border-color: rgba(255,255,255,0.42); }
+        .dbtn.primary { background: rgba(255,214,168,0.12); border-color: rgba(255,214,168,0.42); color: #ffe9cd; }
+        .dbtn.primary:hover { background: rgba(255,214,168,0.2); }
+        .dbtn.ghost {
+            flex: 1 1 100%; background: none; border-color: rgba(255,255,255,0.07);
+            color: rgba(255,255,255,0.32); font-size: 0.58rem;
+        }
+        .dbtn.ghost:hover { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.2); }
+        #drawerToast {
+            position: fixed; left: 50%; bottom: 34px; transform: translate(-50%, 14px);
+            z-index: 890; padding: 10px 18px; border-radius: 999px;
+            background: rgba(16,16,18,0.9); border: 1px solid rgba(255,255,255,0.16);
+            color: rgba(255,255,255,0.72); font-size: 0.66rem; letter-spacing: 0.14em;
+            opacity: 0; pointer-events: none; transition: opacity 0.4s, transform 0.4s;
+        }
+        #drawerToast.on { opacity: 1; transform: translate(-50%, 0); }
+
+        /* 简历时间线 */
+        .resume-line { max-width: 720px; margin: 0 auto; position: relative; padding-left: 36px; }
+        .resume-line::before {
+            content: ''; position: absolute; left: 9px; top: 4px; bottom: 4px;
+            width: 1px; background: linear-gradient(to bottom, rgba(255,255,255,0.02), rgba(255,255,255,0.16), rgba(255,255,255,0.02));
+        }
+        .resume-item { position: relative; margin-bottom: 36px; }
+        .resume-item:last-child { margin-bottom: 0; }
+        .resume-item::before {
+            content: ''; position: absolute; left: -31px; top: 3px; width: 7px; height: 7px;
+            border: 1px solid rgba(255,214,168,0.72); transform: rotate(45deg);
+            background: rgba(255,214,168,0.16);
+        }
+        .resume-when { font-size: 0.64rem; letter-spacing: 0.24em; color: rgba(255,255,255,0.36); }
+        .resume-what { margin-top: 9px; font-size: 1.02rem; letter-spacing: 0.1em; color: #f2eee9; }
+        .resume-note { margin-top: 9px; font-size: 0.8rem; line-height: 1.95; color: rgba(255,255,255,0.5); }
+
+        @media (max-width: 640px) {
+            .gate-choices { margin-top: 36px; }
+            .gate-card { min-width: 0; width: 100%; padding: 20px 18px; }
+            #editBtn { bottom: 60px; right: 16px; padding: 9px 14px; letter-spacing: 0.16em; }
+            .resume-line { padding-left: 28px; }
+            .resume-item::before { left: -23px; }
+        }
+
     </style>
 </head>
 <body id="top">
@@ -525,6 +763,10 @@
     <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
 
     <canvas id="particlesCanvas" aria-hidden="true"></canvas>
+
+    <!-- 首屏卡冈图雅：逐像素史瓦西测地线积分，循环播放 -->
+    <canvas id="bhCanvas" aria-hidden="true"></canvas>
+    <canvas id="bhBloom" aria-hidden="true"></canvas>
 
     <!-- 开机遮罩：约 0.7 秒后自动淡出，可把 script 里的 720 改小或去掉 -->
     <div class="boot" id="boot" aria-hidden="true">
@@ -542,6 +784,7 @@
         <ul class="nav-links">
             <li><a href="#about">关于</a></li>
             <li><a href="#skills">技能</a></li>
+            <li><a href="#resume">经历</a></li>
             <li><a href="#projects">项目</a></li>
             <li><a href="#contact">联系</a></li>
         </ul>
@@ -550,10 +793,11 @@
     <div class="main-content">
         <main id="main">
         <section class="hero">
+            <div class="hero-scrim" aria-hidden="true"></div>
             <div class="glitch-wrapper">
-                <h1 class="glitch">浮生若梦的园区</h1>
+                <h1 class="glitch" data-edit="hero.title">浮生若梦的园区</h1>
             </div>
-            <p class="subtitle">/// EXPLORE · CREATE · INNOVATE ///</p>
+            <p class="subtitle" data-edit="hero.subtitle">/// EXPLORE · CREATE · INNOVATE ///</p>
 
             <!-- 宇宙时钟：日期 + 星期同一行，时间在下一行 -->
             <div class="cosmic-clock" id="cosmicClock" role="timer" aria-live="off" aria-label="当前日期与时间">
@@ -580,8 +824,8 @@
                 </div>
                 <div class="about-text">
                     <!-- 【替换】把占位文字换成你自己的介绍，2~3 句足够 -->
-                    <p>你好，我是 <span class="placeholder">你的名字</span>。</p>
-                    <p>这里是关于你的介绍内容。<span class="placeholder">点击编辑</span></p>
+                    <p data-edit="about.p1">你好，我是 <span class="placeholder">你的名字</span>。</p>
+                    <p data-edit="about.p2">这里是关于你的介绍内容。<span class="placeholder">点击编辑</span></p>
                 </div>
             </div>
         </section>
@@ -589,36 +833,104 @@
         <section id="skills" class="section">
             <div class="section-header"><div class="section-tag">02 / 技能</div><h2>技能 &amp; 技术栈</h2><div class="divider"></div></div>
             <div class="skills-grid">
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">💻</div><div class="skill-name">技能名称</div></div>
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🎨</div><div class="skill-name">技能名称</div></div>
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">⚙️</div><div class="skill-name">技能名称</div></div>
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">📱</div><div class="skill-name">技能名称</div></div>
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">☁️</div><div class="skill-name">技能名称</div></div>
-                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🔧</div><div class="skill-name">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">💻</div><div class="skill-name" data-edit="skill.1">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🎨</div><div class="skill-name" data-edit="skill.2">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">⚙️</div><div class="skill-name" data-edit="skill.3">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">📱</div><div class="skill-name" data-edit="skill.4">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">☁️</div><div class="skill-name" data-edit="skill.5">技能名称</div></div>
+                <div class="skill-card"><div class="skill-icon" aria-hidden="true">🔧</div><div class="skill-name" data-edit="skill.6">技能名称</div></div>
+            </div>
+        </section>
+
+        <section id="resume" class="section">
+            <div class="section-header"><div class="section-tag">03 / 经历</div><h2>简历 · 经历</h2><div class="divider"></div></div>
+            <div class="resume-line">
+                <div class="resume-item">
+                    <div class="resume-when" data-edit="resume.1.when">2023 — 至今</div>
+                    <div class="resume-what" data-edit="resume.1.what">在这里写一段经历</div>
+                    <div class="resume-note" data-edit="resume.1.note">做了什么、做到什么程度、留下什么结果。一两句话就够，别写成流水账。</div>
+                </div>
+                <div class="resume-item">
+                    <div class="resume-when" data-edit="resume.2.when">2022 — 2023</div>
+                    <div class="resume-what" data-edit="resume.2.what">第二段经历</div>
+                    <div class="resume-note" data-edit="resume.2.note">同样一句话说清楚：角色、范围、可量化的产出。</div>
+                </div>
+                <div class="resume-item">
+                    <div class="resume-when" data-edit="resume.3.when">2021 — 2022</div>
+                    <div class="resume-what" data-edit="resume.3.what">第三段经历</div>
+                    <div class="resume-note" data-edit="resume.3.note">不需要的那段，可以直接在编辑器里清空。</div>
+                </div>
             </div>
         </section>
 
         <section id="projects" class="section">
-            <div class="section-header"><div class="section-tag">03 / 项目</div><h2>项目作品</h2><div class="divider"></div></div>
+            <div class="section-header"><div class="section-tag">04 / 项目</div><h2>项目作品</h2><div class="divider"></div></div>
             <div class="projects-grid">
                 <!-- 【替换】每张卡片加个真实链接：<a class="project-card" href="https://...">，截图放进 project-image -->
-                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
-                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
-                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3>项目名称</h3><p>项目描述</p></div></div>
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3 data-edit="project.1.title">项目名称</h3><p data-edit="project.1.desc">项目描述</p></div></div>
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3 data-edit="project.2.title">项目名称</h3><p data-edit="project.2.desc">项目描述</p></div></div>
+                <div class="project-card"><div class="project-image">[ 项目截图 ]<div class="scan-line"></div></div><div class="project-info"><h3 data-edit="project.3.title">项目名称</h3><p data-edit="project.3.desc">项目描述</p></div></div>
             </div>
         </section>
 
         <section id="contact" class="section">
-            <div class="section-header"><div class="section-tag">04 / 联系</div><h2>联系方式</h2><div class="divider"></div></div>
+            <div class="section-header"><div class="section-tag">05 / 联系</div><h2>联系方式</h2><div class="divider"></div></div>
             <div class="contact-grid">
-                <div class="contact-card"><div class="contact-icon" aria-hidden="true">📧</div><div class="contact-label">邮箱</div><div class="contact-value">your@email.com</div></div>
-                <div class="contact-card"><div class="contact-icon" aria-hidden="true">💬</div><div class="contact-label">微信</div><div class="contact-value">your-wechat</div></div>
-                <div class="contact-card"><div class="contact-icon" aria-hidden="true">🐙</div><div class="contact-label">GitHub</div><div class="contact-value">github.com/you</div></div>
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">📧</div><div class="contact-label">邮箱</div><div class="contact-value" data-edit="contact.1">your@email.com</div></div>
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">💬</div><div class="contact-label">微信</div><div class="contact-value" data-edit="contact.2">your-wechat</div></div>
+                <div class="contact-card"><div class="contact-icon" aria-hidden="true">🐙</div><div class="contact-label">GitHub</div><div class="contact-value" data-edit="contact.3">github.com/you</div></div>
             </div>
         </section>
         </main>
         <footer class="footer">© <span id="footerYear">2024</span> 浮生若梦的园区 · All Rights Reserved</footer>
     </div>
+
+    <!-- 身份门：开发者 / 游客 -->
+    <div id="gate" aria-hidden="false">
+        <div class="gate-inner">
+            <div class="gate-mark">F S R M</div>
+            <h2 class="gate-title">浮生若梦的园区</h2>
+            <p class="gate-sub">CHOOSE YOUR ENTRY</p>
+            <div class="gate-choices">
+                <button class="gate-card" type="button" data-role="dev">
+                    <h3>开发者</h3>
+                    <p>进入后可编辑站点文案、技能、简历与项目，改完导出一份 index.html 覆盖发布。</p>
+                </button>
+                <button class="gate-card" type="button" data-role="guest">
+                    <h3>游客</h3>
+                    <p>只读浏览。看到的永远是发布版的内容，不做任何修改。</p>
+                </button>
+            </div>
+            <div class="gate-pass" id="gatePass">
+                <input id="gateInput" type="password" placeholder="输入访问口令" autocomplete="off" spellcheck="false">
+                <div class="gate-err" id="gateErr">口令不对，再试一次</div>
+            </div>
+            <div class="gate-skip" id="gateSkip">以游客身份直接进入</div>
+        </div>
+    </div>
+
+    <button id="editBtn" type="button">编辑内容</button>
+
+    <aside id="drawer" aria-hidden="true" aria-label="内容编辑器">
+        <div class="drawer-head">
+            <div>
+                <div class="drawer-kicker">DEVELOPER</div>
+                <div class="drawer-title">内容编辑</div>
+            </div>
+            <button class="drawer-x" id="drawerX" type="button">关闭</button>
+        </div>
+        <div class="drawer-body">
+            <div class="drawer-tip">改动先存在这台电脑的浏览器里。要让访客看到，点「导出 index.html」拿到新文件，再上传覆盖 GitHub 仓库里那个同名文件。</div>
+            <div id="fields"></div>
+        </div>
+        <div class="drawer-foot">
+            <button class="dbtn primary" id="saveBtn" type="button">保存到本机</button>
+            <button class="dbtn" id="exportBtn" type="button">导出 index.html</button>
+            <button class="dbtn" id="resetBtn" type="button">恢复默认</button>
+            <button class="dbtn ghost" id="exitDev" type="button">退出开发者</button>
+        </div>
+    </aside>
+    <div id="drawerToast"></div>
 
     <script>
     (function () {
@@ -981,6 +1293,7 @@
 
         function start() {
             if (manualPause) return;
+            if (window.__bhActive) return;   // 黑洞接管首屏后，粒子层不再启动
             if (rafId === null) loop();
         }
 
@@ -1323,6 +1636,654 @@
                 }
             });
         })();
+
+        /* ============ 11. 首屏卡冈图雅：史瓦西时空里的逐像素光线积分 ============
+           坐标以 r_s = 1 为单位。光子走短程线，加速度 a = -3/2 * h² * x / r⁵
+           （h = |x × v| 守恒角动量）。RK4 积分、步长随半径自适应；穿过赤道面
+           时按光学薄介质累加。阴影（√27/2 ≈ 2.6 r_s）、光子环、远侧盘的上下
+           拱、近侧盘遮挡阴影——全部由积分自然长出来，不做贴图。 */
+        (function () {
+            const cv = document.getElementById('bhCanvas');
+            const bl = document.getElementById('bhBloom');
+            if (!cv || !bl) return;
+
+            /* 低配机器 / 调试：?bh=off 直接关掉重渲染，退回原星空 */
+            if (new URLSearchParams(location.search).get('bh') === 'off') {
+                cv.classList.add('off');
+                bl.classList.add('off');
+                return;
+            }
+
+            const gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'high-performance' })
+                    || cv.getContext('experimental-webgl', { antialias: false, alpha: false });
+
+            if (!gl) {           // 没有 WebGL 就退回原来的星空粒子层
+                cv.classList.add('off');
+                bl.classList.add('off');
+                return;
+            }
+
+            const VS = 'attribute vec2 p;\nvoid main(){ gl_Position = vec4(p, 0.0, 1.0); }';
+
+            const FS = [
+                'precision highp float;',
+                'uniform vec2 uRes;',
+                'uniform float uTime;',
+                'uniform vec2 uMouse;',
+                'uniform float uDist;',
+                'uniform float uAzim;',
+                'uniform float uElev;',
+                'uniform float uShift;',
+
+                'const float PI = 3.14159265;',
+                'const float RS = 1.0;',
+                'const float ISCO = 3.0;',
+                'const float DOUT = 11.0;',
+
+                'float hash21(vec2 p){',
+                '  p = fract(p * vec2(123.34, 456.21));',
+                '  p += dot(p, p + 45.32);',
+                '  return fract(p.x * p.y);',
+                '}',
+                'float noise2(vec2 p){',
+                '  vec2 i = floor(p), f = fract(p);',
+                '  vec2 u = f*f*(3.0-2.0*f);',
+                '  return mix(mix(hash21(i), hash21(i+vec2(1,0)), u.x),',
+                '             mix(hash21(i+vec2(0,1)), hash21(i+vec2(1,1)), u.x), u.y);',
+                '}',
+                'float fbm(vec2 p){',
+                '  float v = 0.0, a = 0.55;',
+                '  for(int i=0;i<4;i++){ v += a * noise2(p); p = p*2.03 + 11.7; a *= 0.5; }',
+                '  return v;',
+                '}',
+
+                /* 黑体色：色温归一化后映射到暗红 → 橙 → 金 → 白热 */
+                'vec3 blackbody(float T){',
+                '  T = clamp(T, 0.15, 1.6);',
+                '  vec3 c1 = vec3(0.42, 0.10, 0.03);',
+                '  vec3 c2 = vec3(1.00, 0.42, 0.10);',
+                '  vec3 c3 = vec3(1.00, 0.80, 0.48);',
+                '  vec3 c4 = vec3(1.00, 0.96, 0.90);',
+                '  if (T < 0.55) return mix(c1, c2, smoothstep(0.15, 0.55, T));',
+                '  if (T < 1.05) return mix(c2, c3, smoothstep(0.55, 1.05, T));',
+                '  return mix(c3, c4, smoothstep(1.05, 1.55, T));',
+                '}',
+
+                /* 盘面采样：hp 是光线穿过赤道面的位置，g 是总频移因子 */
+                'vec4 disk(vec3 hp, float t, float g){',
+                '  float r = length(hp.xz);',
+                '  if (r < ISCO || r > DOUT) return vec4(0.0);',
+                '  float phi = atan(hp.z, hp.x);',
+                '  float om = sqrt(0.5 / (r*r*r));',
+                '  float spinAngle = phi + om * t * 9.0;',
+                '  float n1 = fbm(vec2(r * 2.2, spinAngle * 1.1));',
+                '  float n2 = fbm(vec2(r * 7.0, spinAngle * 3.4 - t * 0.25));',
+                '  float dens = 0.35 + 0.85 * n1 + 0.35 * n2;',
+                '  float fil = 0.5 + 0.5 * sin(r * 17.0 - t * 0.45 + n1 * 7.0);',
+                '  dens *= 0.62 + 0.52 * fil;',
+                '  float gap = fbm(vec2(phi * 1.6 + t * 0.06, r * 1.4));',
+                '  dens *= smoothstep(0.12, 0.66, gap) * 1.6;',
+                '  float prof = smoothstep(ISCO, ISCO + 0.55, r) * (1.0 - smoothstep(DOUT * 0.55, DOUT, r));',
+                '  prof *= 0.45 + 0.85 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.3);',
+                '  float boost = clamp(g, 0.05, 3.0);',
+                '  float emission = prof * dens * pow(boost, 3.0) * 1.25;',
+                '  float temp = 1.15 * boost * (1.0 - 0.42 * (r - ISCO) / (DOUT - ISCO));',
+                '  vec3 col = blackbody(temp) * emission;',
+                '  float alpha = clamp(1.0 - exp(-dens * prof * 0.75), 0.0, 1.0);',
+                '  return vec4(col, alpha);',
+                '}',
+
+                /* 星空：按方向撒点，被透镜后自然拉成弧 */
+                'vec3 sky(vec3 d){',
+                '  vec2 sph = vec2(atan(d.z, d.x) / PI, asin(clamp(d.y, -1.0, 1.0)) / (PI * 0.5));',
+                '  vec2 grid = sph * vec2(96.0, 48.0);',
+                '  vec2 cell = floor(grid);',
+                '  vec2 f = fract(grid);',
+                '  vec3 col = vec3(0.0);',
+                '  float h = hash21(cell);',
+                '  if (h > 0.9930) {',
+                '    vec2 sp = vec2(hash21(cell + 1.3), hash21(cell + 7.7));',
+                '    float dd = length(f - sp);',
+                '    float b = exp(-dd * dd * 12.0);',
+                '    vec3 tint = mix(vec3(0.75, 0.84, 1.0), vec3(1.0, 0.90, 0.74), hash21(cell + 9.1));',
+                '    col = tint * b * (1.3 + 0.9 * hash21(cell + 4.4));',
+                '  }',
+                '  float band = exp(-pow(sph.y * 5.0, 2.0));',
+                '  col += vec3(0.05, 0.06, 0.10) * band * 0.5;',
+                '  return col;',
+                '}',
+
+                'vec3 accel(vec3 p, float h2){',
+                '  float r2 = dot(p, p);',
+                '  float r = sqrt(r2);',
+                '  return -1.5 * h2 * p / (r2 * r2 * r);',
+                '}',
+
+                'void main(){',
+                '  vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;',
+                '  uv.x += uShift;',
+
+                '  float dist = uDist;',
+                '  vec3 camPos = vec3(',
+                '    dist * cos(uElev) * sin(uAzim),',
+                '    dist * sin(uElev),',
+                '    -dist * cos(uElev) * cos(uAzim)',
+                '  );',
+                '  vec3 fwd = normalize(-camPos);',
+                '  vec3 right = normalize(cross(vec3(0.0, 1.0, 0.0), fwd));',
+                '  vec3 up = cross(fwd, right);',
+
+                '  float tanHalf = 0.50;',
+                '  vec2 jitter = uMouse * vec2(0.02, 0.012);',
+                '  vec3 dir = normalize(fwd + (uv.x + jitter.x) * tanHalf * right + (uv.y + jitter.y) * tanHalf * up);',
+
+                '  vec3 pos = camPos;',
+                '  vec3 vel = dir;',
+                '  float h2 = dot(cross(pos, vel), cross(pos, vel));',
+
+                '  vec3 col = vec3(0.0);',
+                '  float trans = 1.0;',
+                '  float escaped = 0.0;',
+
+                '  for (int i = 0; i < 190; i++) {',
+                '    float r = length(pos);',
+                '    if (r < RS * 1.02) { trans = 0.0; break; }',
+                '    if (r > dist * 1.06 && dot(pos, vel) > 0.0) { escaped = 1.0; break; }',
+
+                '    vec3 prev = pos;',
+                '    float dt = clamp(0.05 * r, 0.012, 1.1);',
+                '    vec3 k1v = accel(pos, h2);',
+                '    vec3 k1x = vel;',
+                '    vec3 k2v = accel(pos + k1x * (dt * 0.5), h2);',
+                '    vec3 k2x = vel + k1v * (dt * 0.5);',
+                '    vec3 k3v = accel(pos + k2x * (dt * 0.5), h2);',
+                '    vec3 k3x = vel + k2v * (dt * 0.5);',
+                '    vec3 k4v = accel(pos + k3x * dt, h2);',
+                '    vec3 k4x = vel + k3v * dt;',
+                '    pos += dt * (k1x + 2.0 * k2x + 2.0 * k3x + k4x) * 0.1666667;',
+                '    vel += dt * (k1v + 2.0 * k2v + 2.0 * k3v + k4v) * 0.1666667;',
+
+                /* 赤道面符号交叉：插值出精确交点，避免薄盘采样的阶梯伪影 */
+                '    if (prev.y * pos.y <= 0.0) {',
+                '      float f = prev.y / (prev.y - pos.y + 0.000001);',
+                '      vec3 hitp = mix(prev, pos, f);',
+                '      float rr = length(hitp.xz);',
+                '      if (rr > ISCO && rr < DOUT) {',
+                '        float om = sqrt(0.5 / (rr * rr * rr));',
+                '        float Lz = cross(hitp, vel).y;',
+                '        float g = sqrt(max(0.02, 1.0 - 1.5 / rr)) / (1.0 - om * Lz);',
+                '        g = clamp(g, 0.05, 3.0);',
+                '        vec4 ds = disk(hitp, uTime, g);',
+                '        col += trans * ds.rgb * ds.a;',
+                '        trans *= (1.0 - ds.a);',
+                '        if (trans < 0.02) break;',
+                '      }',
+                '    }',
+                '  }',
+
+                '  if (escaped > 0.5) {',
+                '    col += trans * sky(normalize(vel));',
+                '  }',
+
+                '  col = 1.0 - exp(-col * 0.98);',
+                '  col = pow(max(col, 0.0), vec3(0.95));',
+                '  gl_FragColor = vec4(col, 1.0);',
+                '}'
+            ].join('\n');
+
+            function compile(type, src) {
+                const s = gl.createShader(type);
+                gl.shaderSource(s, src);
+                gl.compileShader(s);
+                if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+                    if (window.console) console.warn(gl.getShaderInfoLog(s));
+                    return null;
+                }
+                return s;
+            }
+
+            const vs = compile(gl.VERTEX_SHADER, VS);
+            const fs = compile(gl.FRAGMENT_SHADER, FS);
+            if (!vs || !fs) {
+                cv.classList.add('off');
+                bl.classList.add('off');
+                return;
+            }
+
+            const prog = gl.createProgram();
+            gl.attachShader(prog, vs);
+            gl.attachShader(prog, fs);
+            gl.linkProgram(prog);
+            if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+                cv.classList.add('off');
+                bl.classList.add('off');
+                return;
+            }
+            gl.useProgram(prog);
+
+            const buf = gl.createBuffer();
+            gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+            gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+            const loc = gl.getAttribLocation(prog, 'p');
+            gl.enableVertexAttribArray(loc);
+            gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+            const uRes = gl.getUniformLocation(prog, 'uRes');
+            const uTime = gl.getUniformLocation(prog, 'uTime');
+            const uMouse = gl.getUniformLocation(prog, 'uMouse');
+            const uDist = gl.getUniformLocation(prog, 'uDist');
+            const uAzim = gl.getUniformLocation(prog, 'uAzim');
+            const uElev = gl.getUniformLocation(prog, 'uElev');
+            const uShift = gl.getUniformLocation(prog, 'uShift');
+
+            const bctx = bl.getContext('2d');
+
+            /* 接管首屏：停掉粒子层，省一半开销 */
+            window.__bhActive = true;
+            const pcv = document.getElementById('particlesCanvas');
+            if (pcv) pcv.classList.add('off');
+            stop();
+
+            let quality = 0.46;
+            if (window.matchMedia('(pointer: coarse)').matches) quality = 0.30;
+
+            function resize() {
+                const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+                const w = Math.max(4, Math.floor(cv.clientWidth * dpr * quality));
+                const h = Math.max(4, Math.floor(cv.clientHeight * dpr * quality));
+                if (cv.width !== w || cv.height !== h) {
+                    cv.width = w; cv.height = h;
+                    gl.viewport(0, 0, w, h);
+                }
+                const bw = Math.max(1, Math.floor(w / 4));
+                const bhH = Math.max(1, Math.floor(h / 4));
+                if (bl.width !== bw || bl.height !== bhH) { bl.width = bw; bl.height = bhH; }
+                return { w: w, h: h };
+            }
+
+            let mx = 0, my = 0, tmx = 0, tmy = 0;
+            document.addEventListener('mousemove', function (e) {
+                tmx = (e.clientX / window.innerWidth) * 2 - 1;
+                tmy = (e.clientY / window.innerHeight) * 2 - 1;
+            }, { passive: true });
+
+            const params = new URLSearchParams(location.search);
+            const frozen = params.has('t') ? parseFloat(params.get('t')) : null;
+
+            let t0 = performance.now();
+            const LOOP = 30.0;             // 一个“接近—远离”呼吸周期
+            let rafId = null;
+            let lastDraw = 0;
+            let acc = 0, cnt = 0, lastT = performance.now();
+
+            function fade() {
+                const vh = window.innerHeight || 800;
+                const f = Math.min(1, Math.max(0, (window.scrollY || 0) / (vh * 0.82)));
+                const op = 1 - 0.76 * f;
+                cv.style.opacity = op.toFixed(3);
+                bl.style.opacity = (0.55 * op).toFixed(3);
+            }
+
+            function frame(ts) {
+                if (manualPause) { rafId = null; return; }
+                rafId = requestAnimationFrame(frame);
+
+                if (ts && ts - lastDraw < 33) return;   // 30fps 上限
+                lastDraw = ts || 0;
+
+                const nowT = performance.now();
+                const el = frozen !== null ? frozen : (nowT - t0) / 1000;
+
+                /* 相机走闭合轨道：距离余弦呼吸（两端速度为 0），每周期绕轴整一圈 */
+                const ph = (el / LOOP) * Math.PI * 2.0;
+                const k = 0.5 - 0.5 * Math.cos(ph);
+                const ks = k * k * (3.0 - 2.0 * k);
+                const dist = 50.0 - 32.0 * ks;
+                const azim = ph;
+                const elev = 0.11 + 0.045 * Math.sin(ph + 0.6);
+
+                mx += (tmx - mx) * 0.06;
+                my += (tmy - my) * 0.06;
+
+                const size = resize();
+                gl.uniform2f(uRes, size.w, size.h);
+                gl.uniform1f(uTime, el % 3600.0);
+                gl.uniform2f(uMouse, mx, my);
+                gl.uniform1f(uDist, dist);
+                gl.uniform1f(uAzim, azim);
+                gl.uniform1f(uElev, elev);
+                gl.uniform1f(uShift, window.innerWidth <= 860 ? 0.0 : -0.24);
+                gl.drawArrays(gl.TRIANGLES, 0, 3);
+
+                try { bctx.drawImage(cv, 0, 0, bl.width, bl.height); } catch (err) {}
+
+                /* 帧率自适应：跑不动就降分辨率 */
+                acc += nowT - lastT;
+                lastT = nowT;
+                cnt++;
+                if (cnt > 36) {
+                    const avg = acc / cnt;
+                    if (avg > 50 && quality > 0.26) {
+                        quality = Math.max(0.26, quality - 0.06);
+                        resize();
+                    }
+                    acc = 0; cnt = 0;
+                }
+            }
+
+            function sync() {
+                if (manualPause) {
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                } else if (!rafId) {
+                    frame();
+                }
+            }
+
+            document.addEventListener('click', function (e) {
+                if (e.target && e.target.closest && e.target.closest('#calmToggle')) {
+                    setTimeout(sync, 0);
+                }
+            });
+
+            let rTimer = null;
+            window.addEventListener('resize', function () {
+                if (rTimer) clearTimeout(rTimer);
+                rTimer = setTimeout(function () { resize(); fade(); if (!rafId) frame(); }, 180);
+            }, { passive: true });
+
+            window.addEventListener('scroll', fade, { passive: true });
+
+            document.addEventListener('visibilitychange', function () {
+                if (document.hidden) {
+                    if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+                } else if (!manualPause && !rafId) {
+                    frame();
+                }
+            });
+
+            resize();
+            fade();
+            frame();
+        })();
+
+    })();
+    </script>
+
+    <script>
+    /* ============ 身份门 + 内容编辑器 ============ */
+    (function () {
+        'use strict';
+
+        var K_ROLE = 'fsrm-role';
+        var K_DATA = 'fsrm-content';
+        var PASS = atob('ZnNybTIwMjY=');          // 前端口令，只挡误入，不是安全边界
+
+        var LABELS = {
+            'hero.title': '首屏标题',
+            'hero.subtitle': '首屏副标题',
+            'about.p1': '关于 · 第一段',
+            'about.p2': '关于 · 第二段'
+        };
+        var i;
+
+        for (i = 1; i <= 6; i++) LABELS['skill.' + i] = '技能 ' + i;
+        for (i = 1; i <= 3; i++) {
+            LABELS['resume.' + i + '.when'] = '经历 ' + i + ' · 时间';
+            LABELS['resume.' + i + '.what'] = '经历 ' + i + ' · 标题';
+            LABELS['resume.' + i + '.note'] = '经历 ' + i + ' · 说明';
+            LABELS['project.' + i + '.title'] = '项目 ' + i + ' · 名称';
+            LABELS['project.' + i + '.desc'] = '项目 ' + i + ' · 描述';
+        }
+        LABELS['contact.1'] = '联系方式 · 邮箱';
+        LABELS['contact.2'] = '联系方式 · 微信';
+        LABELS['contact.3'] = '联系方式 · GitHub';
+
+        var SEED = {};
+        var els = document.querySelectorAll('[data-edit]');
+        for (i = 0; i < els.length; i++) {
+            SEED[els[i].getAttribute('data-edit')] = els[i].innerHTML.trim();
+        }
+
+        function apply(obj) {
+            var list = document.querySelectorAll('[data-edit]');
+            for (var j = 0; j < list.length; j++) {
+                var k = list[j].getAttribute('data-edit');
+                if (obj && typeof obj[k] === 'string') list[j].innerHTML = obj[k];
+            }
+        }
+
+        function readSaved() {
+            try {
+                var raw = localStorage.getItem(K_DATA);
+                if (!raw) return null;
+                return JSON.parse(raw);
+            } catch (e) { return null; }
+        }
+
+        function getRole() {
+            try { return localStorage.getItem(K_ROLE) || ''; } catch (e) { return ''; }
+        }
+
+        function setRole(r) {
+            try {
+                if (r) localStorage.setItem(K_ROLE, r);
+                else localStorage.removeItem(K_ROLE);
+            } catch (e) {}
+        }
+
+        var gate = document.getElementById('gate');
+        var gatePass = document.getElementById('gatePass');
+        var gateInput = document.getElementById('gateInput');
+        var gateErr = document.getElementById('gateErr');
+        var drawer = document.getElementById('drawer');
+        var fields = document.getElementById('fields');
+        var toast = document.getElementById('drawerToast');
+        var toastTimer = null;
+
+        function say(msg) {
+            if (!toast) return;
+            toast.textContent = msg;
+            toast.classList.add('on');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function () { toast.classList.remove('on'); }, 2400);
+        }
+
+        function closeGate() {
+            if (!gate) return;
+            /* 只隐藏、不删除：导出时还要把这块原样带出去 */
+            gate.classList.add('hide');
+            gate.setAttribute('aria-hidden', 'true');
+        }
+
+        function buildFields(current) {
+            if (!fields) return;
+            fields.innerHTML = '';
+            Object.keys(SEED).forEach(function (key) {
+                var val = (current && typeof current[key] === 'string') ? current[key] : SEED[key];
+                var wrap = document.createElement('div');
+                wrap.className = 'field';
+                var lab = document.createElement('label');
+                lab.textContent = LABELS[key] || key;
+                var ta = document.createElement('textarea');
+                ta.value = val;
+                ta.dataset.key = key;
+                ta.rows = Math.min(5, Math.max(1, Math.ceil(val.length / 26)));
+                wrap.appendChild(lab);
+                wrap.appendChild(ta);
+                fields.appendChild(wrap);
+            });
+        }
+
+        function collectFields() {
+            var out = {};
+            var all = fields ? fields.querySelectorAll('textarea') : [];
+            for (var j = 0; j < all.length; j++) {
+                if (all[j].dataset.key) out[all[j].dataset.key] = all[j].value;
+            }
+            return out;
+        }
+
+        function openDrawer() {
+            if (!drawer) return;
+            buildFields(readSaved());
+            drawer.classList.add('open');
+            drawer.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeDrawer() {
+            if (!drawer) return;
+            drawer.classList.remove('open');
+            drawer.setAttribute('aria-hidden', 'true');
+        }
+
+        function saveLocal() {
+            var data = collectFields();
+            try { localStorage.setItem(K_DATA, JSON.stringify(data)); } catch (e) {}
+            apply(data);
+            say('已保存到本机 · 导出后才对访客生效');
+        }
+
+        function buildExport() {
+            var root = document.documentElement.cloneNode(true);
+
+            var body = root.querySelector('body');
+            if (body) {
+                body.className = body.className.replace(/\b(dev|guest)\b/g, '').replace(/\s+/g, ' ').trim();
+            }
+
+            var g = root.querySelector('#gate');
+            if (g) { g.classList.remove('hide'); g.setAttribute('aria-hidden', 'false'); }
+
+            var gp = root.querySelector('#gatePass');
+            if (gp) gp.classList.remove('on');
+            var ge = root.querySelector('#gateErr');
+            if (ge) ge.classList.remove('on');
+            var gi = root.querySelector('#gateInput');
+            if (gi) { gi.value = ''; gi.removeAttribute('value'); }
+
+            var gp2 = root.querySelector('#gatePass');
+            if (gp2) gp2.classList.remove('on');
+
+            var dr = root.querySelector('#drawer');
+            if (dr) { dr.classList.remove('open'); dr.setAttribute('aria-hidden', 'true'); }
+
+            var fl = root.querySelector('#fields');
+            if (fl) fl.innerHTML = '';
+
+            var ts = root.querySelector('#drawerToast');
+            if (ts) ts.classList.remove('on');
+
+            var cvs = root.querySelectorAll('#bhCanvas, #bhBloom, #particlesCanvas');
+            for (var j = 0; j < cvs.length; j++) cvs[j].removeAttribute('style');
+
+            var rev = root.querySelectorAll('.reveal');
+            for (var m = 0; m < rev.length; m++) {
+                rev[m].classList.remove('in');
+                rev[m].classList.remove('fade-only');
+            }
+            if (body) body.classList.remove('reveal-ready');
+
+            return '<!DOCTYPE html>\n' + root.outerHTML;
+        }
+
+        function exportFile() {
+            var html = buildExport();
+            var blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            var url = URL.createObjectURL(blob);
+            var a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(function () { URL.revokeObjectURL(url); }, 5000);
+            say('已导出 index.html · 拿去覆盖仓库里的同名文件');
+        }
+
+        function enter(role) {
+            setRole(role);
+            document.body.classList.add(role);
+            closeGate();
+            if (role === 'dev') {
+                var saved = readSaved();
+                if (saved) apply(saved);
+                buildFields(saved);
+            }
+        }
+
+        /* ---------- 门锁交互 ---------- */
+        var cards = document.querySelectorAll('.gate-card');
+        for (i = 0; i < cards.length; i++) {
+            cards[i].addEventListener('click', function () {
+                var role = this.getAttribute('data-role');
+                if (role === 'guest') {
+                    enter('guest');
+                    return;
+                }
+                gatePass.classList.add('on');
+                setTimeout(function () { if (gateInput) gateInput.focus(); }, 80);
+            });
+        }
+
+        function tryPass() {
+            if (!gateInput) return;
+            var v = gateInput.value.replace(/\s/g, '');
+            if (v === PASS) { enter('dev'); return; }
+            gateErr.classList.add('on');
+            gateInput.value = '';
+            setTimeout(function () { if (gateErr) gateErr.classList.remove('on'); }, 1800);
+        }
+
+        if (gateInput) {
+            gateInput.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') tryPass();
+            });
+        }
+        var skip = document.getElementById('gateSkip');
+        if (skip) skip.addEventListener('click', function () { enter('guest'); });
+
+        /* ---------- 编辑器按钮 ---------- */
+        var editBtn = document.getElementById('editBtn');
+        if (editBtn) editBtn.addEventListener('click', openDrawer);
+        var drawerX = document.getElementById('drawerX');
+        if (drawerX) drawerX.addEventListener('click', closeDrawer);
+
+        var saveBtn = document.getElementById('saveBtn');
+        if (saveBtn) saveBtn.addEventListener('click', saveLocal);
+
+        var exportBtn = document.getElementById('exportBtn');
+        if (exportBtn) exportBtn.addEventListener('click', exportFile);
+
+        var resetBtn = document.getElementById('resetBtn');
+        if (resetBtn) {
+            resetBtn.addEventListener('click', function () {
+                try { localStorage.removeItem(K_DATA); } catch (e) {}
+                apply(SEED);
+                buildFields(null);
+                say('已恢复默认内容');
+            });
+        }
+
+        var exitDev = document.getElementById('exitDev');
+        if (exitDev) {
+            exitDev.addEventListener('click', function () {
+                setRole('');
+                location.reload();
+            });
+        }
+
+        window.FSRM = { build: buildExport, exportFile: exportFile, apply: apply, seed: SEED, save: saveLocal };
+
+        /* ---------- 启动 ---------- */
+        var saved0 = readSaved();
+        if (saved0) apply(saved0);
+
+        var role0 = getRole();
+        if (role0 === 'dev' || role0 === 'guest') {
+            document.body.classList.add(role0);
+            if (gate) { gate.classList.add('hide'); gate.setAttribute('aria-hidden', 'true'); }
+            if (role0 === 'dev') buildFields(saved0);
+        }
     })();
     </script>
 </body>
