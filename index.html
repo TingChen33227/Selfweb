@@ -1993,7 +1993,7 @@
                 /* 阴影与光子环附近曲率最大，步长不压细就会漏掉盘面交叉，环上出现缺口 */
                 '    if (R0 < 8.0) dt = min(dt, 0.17);',
                 '    if (R0 < 4.0) dt = min(dt, 0.085);',
-                '    if (inBand > 0.5) dt = min(dt, clamp(H * 0.30, 0.10, 0.48));',
+                '    if (inBand > 0.5) dt = min(dt, clamp(H * 0.16, 0.055, 0.26));',
 
                 '    vec3 k1v = accel(pos, h2);',
                 '    vec3 k1x = vel;',
@@ -2033,7 +2033,7 @@
 
                 /* 体积累积：给盘补上上下方向的厚度辉光。步长内的发射与消光都乘 dt */
                 '    if (inBand > 0.5) {',
-                '      vec3 mid = mix(prev, pos, 0.5 + (hash21(gl_FragCoord.xy) - 0.5) * 0.38);',
+                '      vec3 mid = mix(prev, pos, 0.5 + (hash21(gl_FragCoord.xy * 1.7) - 0.5) * 0.95);',
                 '      float rr = length(mid.xz);',
                 '      if (rr > ISCO && rr < DOUT) {',
                 '        float hh = thickOf(rr);',
@@ -2239,7 +2239,7 @@
                 const dist = D_FROM + (zoomCur - D_FROM) * ks;
                 const ph = (el / LOOP) * Math.PI * 2.0;
                 const azim = ph + dragAz;
-                const elev = Math.min(1.15, Math.max(0.02, 0.175 + dragEl));
+                const elev = Math.min(1.15, Math.max(0.02, 0.26 + dragEl));
 
                 mx += (tmx - mx) * 0.06;
                 my += (tmy - my) * 0.06;
