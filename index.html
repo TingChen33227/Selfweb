@@ -1888,18 +1888,20 @@
                    改成绕圆周的参数化：噪声坐标取 (cos, sin)，绕一圈天然连续 */
                 '  float ang = phi + om * t * 9.0;',
                 '  vec2 ring = vec2(cos(ang), sin(ang));',
-                '  float n1 = fbm(vec2(r * 1.8, 0.0) + ring * 3.2);',
-                '  float n2 = fbm(vec2(r * 2.9, 0.0) + ring * 2.4 - t * 0.18);',
-                /* 盘面只留极低频的密度起伏：高频细丝和环缝在侧视时会变成一条条
-                   横穿盘面的脏纹路，所以这里全部去掉，靠径向亮度梯度出层次 */
-                '  float dens = 0.94 + 0.16 * n1 + 0.05 * n2;',
-                '  float prof = smoothstep(ISCO, ISCO + 0.55, r) * (1.0 - smoothstep(DOUT * 0.78, DOUT, r));',
-                '  prof *= 0.20 + 1.30 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 2.1);',
+                '  float n1 = fbm(vec2(r * 2.2, 0.0) + ring * 6.9);',
+                '  float n2 = fbm(vec2(r * 4.2, 0.0) + ring * 9.0 - t * 0.25);',
+                '  float dens = 0.55 + 0.95 * n1 + 0.40 * n2;',
+                '  float fil = 0.5 + 0.5 * sin(r * 7.5 - t * 0.45 + n1 * 5.0);',
+                '  dens *= 0.74 + 0.26 * fil;',
+                '  float gap = fbm(vec2(r * 1.4, 0.0) + vec2(cos(phi + t * 0.06), sin(phi + t * 0.06)) * 10.0);',
+                '  dens *= smoothstep(0.20, 0.72, gap) * 1.35;',
+                '  float prof = smoothstep(ISCO, ISCO + 0.55, r) * (1.0 - smoothstep(DOUT * 0.55, DOUT, r));',
+                '  prof *= 0.45 + 0.85 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.3);',
                 '  float boost = clamp(g, 0.05, 3.0);',
-                '  float emission = prof * dens * pow(boost, 3.0) * 1.35;',
+                '  float emission = prof * dens * pow(boost, 3.0) * 1.65;',
                 '  float temp = 1.15 * boost * (1.0 - 0.42 * (r - ISCO) / (DOUT - ISCO));',
                 '  vec3 col = blackbody(temp) * emission;',
-                '  float alpha = clamp(1.0 - exp(-dens * prof * 0.38), 0.0, 1.0);',
+                '  float alpha = clamp(1.0 - exp(-dens * prof * 0.75), 0.0, 1.0);',
                 '  return vec4(col, alpha);',
                 '}',
 
@@ -1912,15 +1914,17 @@
                 '  float om = sqrt(0.5 / (r*r*r));',
                 '  float ang = phi + om * t * 9.0;',
                 '  vec2 ring = vec2(cos(ang), sin(ang));',
-                '  float n1 = fbm2(vec2(r * 1.6, 0.0) + ring * 3.0);',
-                '  float n2 = noise2(vec2(r * 2.6, 0.0) + ring * 2.2 - t * 0.16);',
-                '  float dens = 0.96 + 0.12 * n1 + 0.04 * n2;',
-                '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.78, DOUT, r));',
+                '  float n1 = fbm2(vec2(r * 2.2, 0.0) + ring * 6.9);',
+                '  float n2 = noise2(vec2(r * 4.6, 0.0) + ring * 9.0 - t * 0.22);',
+                '  float dens = 0.72 + 1.10 * n1 + 0.45 * n2;',
+                '  float fil = 0.5 + 0.5 * sin(r * 6.8 - t * 0.42 + n1 * 6.0);',
+                '  dens *= 0.74 + 0.26 * fil;',
+                '  dens *= 0.68 + 0.45 * smoothstep(0.30, 0.85, n1);',
+                '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.60, DOUT, r));',
                 '  prof *= 0.78 + 0.55 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
-                /* 竖向只要高斯核 + 一小截宽裙边：核给赤道亮线，裙边让盘缘不是一刀切的硬边 */
-                '  float vert = exp(-3.4 * hf * hf) + 0.09 * exp(-0.9 * hf * hf);',
+                '  float vert = exp(-3.6 * hf * hf) + 0.10 * exp(-0.9 * hf * hf);',
                 '  float boost = clamp(g, 0.05, 3.0);',
-                '  float emission = prof * dens * vert * pow(boost, 3.0) * 0.85;',
+                '  float emission = prof * dens * vert * pow(boost, 3.0) * 1.15;',
                 '  float temp = 1.15 * boost * (1.0 - 0.40 * (r - ISCO) / (DOUT - ISCO));',
                 '  vec3 col = blackbody(temp) * emission;',
                 '  float alpha = clamp(dens * prof * vert * 0.95, 0.0, 1.0);',
@@ -2026,7 +2030,7 @@
                 /* 掠射补偿：光线与盘面夹角越小，穿过薄盘的路径越长，亮度越高。
                    不做这个补偿，光子环和盘边缘会断成一串虚线点。 */
                 '        float vlen = max(length(vel), 0.0001);',
-                '        float comp = clamp(1.0 / max(abs(vel.y) / vlen, 0.34), 1.0, 1.8);',
+                '        float comp = clamp(1.0 / max(abs(vel.y) / vlen, 0.45), 1.0, 1.35);',
                 '        ds = vec4(ds.rgb * comp, min(ds.a * comp, 1.0));',
                 /* 光子环附近盘面被透镜拉伸得极细，单点采样会断成一串点。
                    在交叉点前后各补一次采样取平均，把这些细环接成连续的一条。 */
