@@ -1917,13 +1917,13 @@
                 '  dens *= 0.62 + 0.40 * fil;',
                 '  dens *= 0.60 + 0.55 * smoothstep(0.30, 0.85, n1);',
                 '  float prof = smoothstep(ISCO, ISCO + 0.60, r) * (1.0 - smoothstep(DOUT * 0.60, DOUT, r));',
-                '  prof *= 0.40 + 0.90 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
+                '  prof *= 0.78 + 0.55 * pow(max(0.0, 1.0 - (r - ISCO) / (DOUT - ISCO)), 1.2);',
                 '  float vert = exp(-2.4 * hf * hf) + 0.30 * exp(-0.7 * hf * hf);',
                 '  float boost = clamp(g, 0.05, 3.0);',
                 '  float emission = prof * dens * vert * pow(boost, 3.0) * 1.45;',
                 '  float temp = 1.15 * boost * (1.0 - 0.40 * (r - ISCO) / (DOUT - ISCO));',
                 '  vec3 col = blackbody(temp) * emission;',
-                '  float alpha = clamp(dens * prof * vert * 0.62, 0.0, 1.0);',
+                '  float alpha = clamp(dens * prof * vert * 1.15, 0.0, 1.0);',
                 '  return vec4(col, alpha);',
                 '}',
 
@@ -1985,7 +1985,7 @@
 
                 '  for (int i = 0; i < 360; i++) {',
                 '    float r = length(pos);',
-                '    if (r < RS * 1.02) { col = vec3(0.0); trans = 0.0; break; }',
+                '    if (r < RS * 1.02) { trans = 0.0; break; }',
                 '    if (r > dist * 1.06 && dot(pos, vel) > 0.0) { escaped = 1.0; break; }',
 
                 '    vec3 prev = pos;',
@@ -2050,7 +2050,7 @@
                 '          gg = clamp(gg, 0.05, 3.0);',
                 '          vec4 dv = diskVol(mid, uTime, gg, min(hf, 1.8));',
                 '          col += trans * dv.rgb * dv.a * dt * 0.48;',
-                '          trans *= (1.0 - min(0.55, dv.a * dt * 0.85));',
+                '          trans *= (1.0 - min(0.85, dv.a * dt * 1.30));',
                 '          if (trans < 0.02) break;',
                 '        }',
                 '      }',
@@ -2244,7 +2244,7 @@
                 const dist = D_FROM + (zoomCur - D_FROM) * ks;
                 const ph = (el / LOOP) * Math.PI * 2.0;
                 const azim = ph + dragAz;
-                const elev = Math.min(1.15, Math.max(0.02, 0.26 + dragEl));
+                const elev = Math.min(1.15, Math.max(0.02, 0.12 + dragEl));
 
                 mx += (tmx - mx) * 0.06;
                 my += (tmy - my) * 0.06;
